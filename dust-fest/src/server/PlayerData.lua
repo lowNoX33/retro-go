@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(script.Parent.Remotes)
+local Effects = require(script.Parent.Effects)
 
 local PlayerData = {}
 
@@ -36,6 +37,7 @@ local function defaults()
 		equipped = "Rookie",
 		flags = {},
 		completions = 0,
+		items = {},
 	}
 end
 
@@ -135,6 +137,7 @@ function PlayerData.snapshot(player)
 		xpNext = Config.xpToNext(d.level),
 		coins = d.coins,
 		owned = owned,
+		items = d.items,
 		equipped = d.equipped,
 		flags = d.flags,
 		completions = d.completions,
@@ -216,8 +219,12 @@ function PlayerData.addCoins(player, amount, earned)
 	if not profile then
 		return 0
 	end
-	if earned and PlayerData.isVIP(player) then
-		amount = math.floor(amount * Config.Player.VIPCoinBonus + 0.5)
+	if earned then
+		local mult = Effects.coinMult(player)
+		if PlayerData.isVIP(player) then
+			mult *= Config.Player.VIPCoinBonus
+		end
+		amount = math.max(1, math.floor(amount * mult + 0.5))
 	end
 	profile.data.coins += amount
 	PlayerData.push(player)

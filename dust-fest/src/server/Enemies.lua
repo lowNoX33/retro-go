@@ -30,6 +30,11 @@ function Enemies.isSafe(pos)
 	if Util.flatDist(pos, Config.Points.VIPLounge) <= 26 then
 		return true
 	end
+	-- The market row is neutral ground.
+	local m = Config.MarketArea
+	if pos.X > m.minX and pos.X < m.maxX and pos.Z > m.minZ and pos.Z < m.maxZ then
+		return true
+	end
 	return false
 end
 
@@ -37,6 +42,7 @@ local function hurtPlayer(target, amount, knock)
 	if Enemies.isSafe(target.root.Position) then
 		return
 	end
+	amount *= Effects.damageTakenMult(target.player)
 	target.hum:TakeDamage(amount)
 	Remotes.Hurt:FireClient(target.player, amount)
 	if knock then

@@ -267,10 +267,19 @@ RunService.Heartbeat:Connect(function(dt)
 		if r.state == "idle" then
 			-- Look for someone to "catch up" with.
 			local best
-			for _, t in ipairs(Util.playersNear(r.root.Position, 45)) do
+			for _, t in ipairs(Util.playersNear(r.root.Position, 90)) do
 				local ig = ignore[r][t.player]
 				local count = attached[t.player] and #attached[t.player] or 0
-				if (not ig or ig < now) and count < Config.Clinger.MaxPerPlayer and not Enemies.isSafe(t.root.Position) then
+				-- "Old Friends Seek You" fortune doubles how far they spot you; Sage hides you.
+				local spotRange = Effects.hasMod(t.player, "OldFriends") and 90 or 45
+				local hidden = Effects.hasMod(t.player, "Sage")
+				if
+					t.dist <= spotRange
+					and not hidden
+					and (not ig or ig < now)
+					and count < Config.Clinger.MaxPerPlayer
+					and not Enemies.isSafe(t.root.Position)
+				then
 					if not best or t.dist < best.dist then
 						best = t
 					end
@@ -294,7 +303,7 @@ RunService.Heartbeat:Connect(function(dt)
 				r.target = nil
 			else
 				local d = (hrp.Position - r.root.Position).Magnitude
-				if d > 70 or now - r.chaseStart > 14 or Enemies.isSafe(hrp.Position) then
+				if d > 70 or now - r.chaseStart > 14 or Enemies.isSafe(hrp.Position) or Effects.hasMod(r.target, "Sage") then
 					Util.say(r.model, Util.pick(GIVE_UP), 2)
 					ignore[r][r.target] = now + 10
 					r.state = "idle"

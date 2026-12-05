@@ -53,6 +53,9 @@ function ACTIONS.buySkin(player, id)
 	if PlayerData.ownsSkin(player, id) then
 		return ACTIONS.equip(player, id)
 	end
+	if skin.market and not Shop.nearVendor(player, skin.market) then
+		return false, "Sold at " .. Config.Vendors[skin.market].name .. " in the Market!"
+	end
 	if skin.gamePass ~= nil then
 		if skin.gamePass == 0 then
 			if RunService:IsStudio() then
@@ -125,6 +128,45 @@ function Shop.grantProduct(player, name)
 	return false
 end
 
+-- Is the player standing at this market stall?
+function Shop.nearVendor(player, vendorId)
+	local vendor = Config.Vendors[vendorId]
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	return vendor ~= nil and hrp ~= nil and (hrp.Position - vendor.pos).Magnitude < 28
+end
+
+-- Buy a carryable item. Must be at a stall that sells it.
+function ACTIONS.buyItem(player, id)
+	local item = Config.Items[id]
+	if not item then
+		return false, "Unknown item"
+	end
+	local soldHere = false
+	for vendorId, vendor in pairs(Config.Vendors) do
+		if table.find(vendor.items, id) and Shop.nearVendor(player, vendorId) then
+			soldHere = true
+		end
+	end
+	if not soldHere then
+		return false, "Walk up to the stall to buy that!"
+	end
+	local items = PlayerData.get(player).data.items
+	if (items[id] or 0) >= item.max then
+		return false, "Your pockets are full of those!"
+	end
+	if not PlayerData.spendCoins(player, item.price) then
+		return false, "Not enough coins"
+	end
+	items[id] = (items[id] or 0) + 1
+	PlayerData.push(player)
+	return true, "Bought " .. item.name .. "! Press " .. item.key .. " to use it."
+end
+
+-- Other modules (like the fortune teller) can add their own shop actions.
+function Shop.register(name, fn)
+	ACTIONS[name] = fn
+end
+
 Remotes.ShopAction.OnServerInvoke = function(player, action, arg)
 	if type(action) ~= "string" or type(arg) ~= "string" then
 		return false, "Bad request"
@@ -133,12 +175,12 @@ Remotes.ShopAction.OnServerInvoke = function(player, action, arg)
 	if not fn or not PlayerData.get(player) then
 		return false, "Bad request"
 	end
-	local ok, success, message = pcall(fn, player, arg)
+	local ok, success, message, extra = pcall(fn, player, arg)
 	if not ok then
 		warn("[DustFest] Shop error:", success)
 		return false, "Something went wrong"
 	end
-	return success, message
+	return success, message, extra
 end
 
 Remotes.RequestRevive.OnServerEvent:Connect(function(player)

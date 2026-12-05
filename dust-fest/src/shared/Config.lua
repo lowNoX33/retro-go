@@ -71,6 +71,9 @@ Config.Skins = {
 	{ id = "AstroRaver", name = "Astronaut Raver", desc = "Landed here by accident. Staying for the bass.", price = 1500 },
 	{ id = "Banana", name = "Banana Suit Guy", desc = "A legend. A fruit. A Robux skin.", gamePass = 0 },
 	{ id = "GlitterUnicorn", name = "Glitter Unicorn Bro", desc = "Leaves sparkles everywhere. Everywhere.", gamePass = 0 },
+	-- Market exclusives: only sold at their stall (market = vendor id)
+	{ id = "SceneKid", name = "Scene Kid", desc = "Side-swept hair, cat ears, kandi up to the elbows.", price = 400, market = "KandiKid" },
+	{ id = "MacrameMystic", name = "Macrame Mystic", desc = "Hand-knotted vest. Crystal pendant. Knows your sign.", price = 450, market = "GoodVibes" },
 }
 
 ----------------------------------------------------------------------
@@ -235,6 +238,71 @@ function Config.bikeCFrame(bike, t)
 	local tangent = Vector3.new(-math.sin(theta) * r.rx, 0, math.cos(theta) * r.rz) * bike.dir
 	return CFrame.lookAt(pos, pos + tangent)
 end
+
+----------------------------------------------------------------------
+-- THE MARKET: items you buy and carry, then use whenever you want.
+-- key = keyboard shortcut. max = how many you can carry.
+----------------------------------------------------------------------
+Config.ItemOrder = { "Energy", "Nunchucks", "FunnelCake", "BassCannon", "Crystal", "Sage", "Macrame" }
+Config.Items = {
+	Energy = { name = "Energy Drink", desc = "Run 60% faster for 10s.", price = 40, key = "Z", max = 5 },
+	Nunchucks = { name = "Glow Stick Nunchucks", desc = "2x damage for 15s.", price = 60, key = "X", max = 5 },
+	FunnelCake = { name = "Funnel Cake", desc = "Heals 45 HP.", price = 30, key = "C", max = 5 },
+	BassCannon = { name = "Bass Cannon", desc = "Blasts everything nearby. Shakes off clingers.", price = 90, key = "V", max = 3 },
+	Crystal = { name = "Healing Crystal", desc = "Heals 80 HP. Very calming.", price = 55, key = "B", max = 5 },
+	Sage = { name = "Sage Bundle", desc = "Old friends can't find you for 60s. Shakes off clingers.", price = 45, key = "N", max = 5 },
+	Macrame = { name = "Macrame Shield", desc = "Take 35% less damage for 45s.", price = 70, key = "M", max = 3 },
+}
+Config.CrystalHeal = 80
+Config.SageDuration = 60
+Config.MacrameDuration = 45
+Config.MacrameDamageTaken = 0.65
+
+-- Safe zone around the market stalls (enemies and clingers leave you alone).
+Config.MarketArea = { minX = -135, maxX = -25, minZ = -80, maxZ = -32 }
+
+Config.Vendors = {
+	GoodVibes = {
+		name = "GOOD VIBES ONLY",
+		keeper = "Moonbeam",
+		pos = Vector3.new(-45, 0, -55),
+		items = { "Crystal", "Sage", "Macrame", "FunnelCake" },
+		skins = { "MacrameMystic" },
+		greeting = { "Namaste, traveler.", "Your aura looks... crunchy. I can help.", "Crystals! Sage! Good energy, fair prices." },
+	},
+	KandiKid = {
+		name = "KANDI KID CORNER",
+		keeper = "Pixel",
+		pos = Vector3.new(-80, 0, -55),
+		items = { "Energy", "Nunchucks", "BassCannon" },
+		skins = { "SceneKid" },
+		greeting = { "omg hiiii", "PLUR!! wanna trade kandi??", "glow sticks are like 90% of my personality" },
+	},
+}
+
+----------------------------------------------------------------------
+-- MR. BARTHOLOMEW'S TYPEWRITTEN FORTUNES
+-- Coins can be bought with Robux, so Roblox treats this as a "paid random
+-- item": the odds MUST be shown to players. The booth shows this table.
+-- Weights must add up to 100.
+----------------------------------------------------------------------
+Config.Fortune = {
+	keeper = "Mr. Bartholomew",
+	pos = Vector3.new(-112, 0, -55),
+	price = 25,
+	cooldown = 20,
+	outcomes = {
+		{ id = "FastFeet", weight = 14, good = true, label = "Fast Feet: +30% speed for 3 min", duration = 180 },
+		{ id = "TrueStrike", weight = 14, good = true, label = "True Strike: +50% damage for 3 min", duration = 180 },
+		{ id = "GoldTouch", weight = 13, good = true, label = "Golden Touch: 2x coins for 5 min", duration = 300 },
+		{ id = "TimeBends", weight = 10, good = true, label = "Time Bends: the clock runs at half speed for 3 min", duration = 180 },
+		{ id = "FreeItem", weight = 15, good = true, label = "A Small Gift: a free random market item" },
+		{ id = "Jackpot", weight = 4, good = true, label = "THE STARS ALIGN: +500 coins", coins = 500 },
+		{ id = "HeavyFeet", weight = 10, good = false, label = "Heavy Feet: -20% speed for 2 min", duration = 120 },
+		{ id = "LightPockets", weight = 10, good = false, label = "Light Pockets: half coins for 3 min", duration = 180 },
+		{ id = "OldFriends", weight = 10, good = false, label = "Old Friends Seek You: clingers spot you from twice as far for 3 min", duration = 180 },
+	},
+}
 
 ----------------------------------------------------------------------
 -- POWER-UPS

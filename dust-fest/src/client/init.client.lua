@@ -18,6 +18,7 @@ local function R(name)
 end
 local UI = require(script.UI)
 local Bikes = require(script.Bikes)
+local MarketUI = require(script.MarketUI)
 local T = UI.Theme
 
 local state = nil -- latest snapshot from the server
@@ -25,6 +26,19 @@ local clock = { started = false, finished = false, minutes = 0, rate = 0, at = o
 local buffs = { speedUntil = 0, powerUntil = 0, stunUntil = 0 }
 local cling = { count = 0, names = {}, progress = 0, needed = Config.Clinger.ShakesNeeded }
 local introShown = false
+
+-- Short names for timed effects from items and fortunes (shown under your health).
+local MOD_LABELS = {
+	FastFeet = "FAST FEET",
+	TrueStrike = "TRUE STRIKE",
+	GoldTouch = "2x COINS",
+	TimeBends = "TIME BENDS",
+	HeavyFeet = "HEAVY FEET",
+	LightPockets = "LIGHT POCKETS",
+	OldFriends = "OLD FRIENDS SEEK YOU",
+	Sage = "SAGE",
+	Macrame = "SHIELD",
+}
 
 local gui = UI.new("ScreenGui", {
 	Name = "DustFestHUD",
@@ -374,6 +388,8 @@ local function refreshShop()
 				text, color = "EQUIPPED", Color3.fromRGB(70, 70, 90)
 			elseif owned then
 				text, color = "EQUIP", T.Cyan
+			elseif skin.market then
+				text, color = "AT MARKET", Color3.fromRGB(110, 80, 40)
 			elseif skin.gamePass ~= nil then
 				local price = robuxPrice(skin.gamePass, Enum.InfoType.GamePass)
 				text, color = price and ("R$ " .. price) or "ROBUX", T.Green
@@ -382,6 +398,10 @@ local function refreshShop()
 			end
 			row(skin.name, skin.desc, text, color, function()
 				if state.equipped == skin.id then
+					return
+				end
+				if not owned and skin.market then
+					toast(skin.name .. " is sold at " .. Config.Vendors[skin.market].name .. " in the Market!", "info")
 					return
 				end
 				shopAction(owned and "equip" or "buySkin", skin.id)
@@ -736,6 +756,7 @@ end
 R("State").OnClientEvent:Connect(function(snap)
 	state = snap
 	refreshStats()
+	MarketUI.refresh()
 	if shop.Visible then
 		refreshShop()
 	end
@@ -857,6 +878,11 @@ RunService.RenderStepped:Connect(function(dt)
 	if (buffs.stunUntil or 0) > serverNow then
 		table.insert(parts, "STUNNED!")
 	end
+	for name, untilT in pairs(buffs.mods or {}) do
+		if untilT > serverNow then
+			table.insert(parts, (MOD_LABELS[name] or name) .. " " .. math.ceil(untilT - serverNow) .. "s")
+		end
+	end
 	buffLabel.Text = table.concat(parts, "   ")
 
 	-- Clock
@@ -976,6 +1002,14 @@ if Config.Music.Festival ~= 0 then
 end
 
 Bikes.start()
+MarketUI.init({
+	gui = gui,
+	getState = function()
+		return state
+	end,
+	toast = toast,
+	R = R,
+})
 
 player.CharacterAdded:Connect(function()
 	deathFrame.Visible = false

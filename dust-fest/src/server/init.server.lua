@@ -14,6 +14,7 @@ local Shop = require(script.Shop)
 local Festival = require(script.Festival)
 local World = require(script.World)
 local EMS = require(script.EMS)
+local Market = require(script.Market)
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 
 local _ = Remotes
@@ -24,6 +25,7 @@ MapBuilder.build()
 Companions.start()
 PowerUps.start()
 World.start()
+Market.start()
 task.spawn(Enemies.start)
 task.spawn(Clingers.start)
 

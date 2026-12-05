@@ -21,6 +21,8 @@ local EVENTS = {
 	"RequestRevive", -- C->S
 	"StartRun", -- C->S: player pressed LET'S GO on the intro screen
 	"Clock", -- S->C: festival clock for this player's run
+	"OpenVendor", -- S->C: open a market stall's window
+	"UseItem", -- C->S: use an item from your pockets
 }
 
 for _, name in ipairs(EVENTS) do

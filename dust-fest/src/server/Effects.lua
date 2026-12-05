@@ -1,4 +1,5 @@
--- Temporary player effects: power-up buffs, stuns, and clinger slowdown.
+-- Temporary player effects: power-up buffs, stuns, clinger slowdown, and
+-- timed "mods" from items and fortunes (FastFeet, LightPockets, Sage...).
 -- One loop recomputes every player's speed so effects never fight each other.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,7 +18,7 @@ end
 function Effects.get(player)
 	local s = state[player]
 	if not s then
-		s = { speedUntil = 0, powerUntil = 0, stunUntil = 0, clingers = 0, chill = 0 }
+		s = { speedUntil = 0, powerUntil = 0, stunUntil = 0, clingers = 0, chill = 0, mods = {} }
 		state[player] = s
 	end
 	return s
@@ -29,7 +30,39 @@ local function pushBuffs(player)
 		speedUntil = s.speedUntil,
 		powerUntil = s.powerUntil,
 		stunUntil = s.stunUntil,
+		mods = s.mods,
 	})
+end
+
+-- Timed modifiers. name -> server time it ends.
+function Effects.addMod(player, name, duration)
+	local s = Effects.get(player)
+	s.mods[name] = math.max(s.mods[name] or 0, now()) + duration
+	pushBuffs(player)
+end
+
+function Effects.hasMod(player, name)
+	local s = state[player]
+	return s ~= nil and (s.mods[name] or 0) > now()
+end
+
+function Effects.coinMult(player)
+	local m = 1
+	if Effects.hasMod(player, "GoldTouch") then
+		m *= 2
+	end
+	if Effects.hasMod(player, "LightPockets") then
+		m *= 0.5
+	end
+	return m
+end
+
+function Effects.clockMult(player)
+	return Effects.hasMod(player, "TimeBends") and 0.5 or 1
+end
+
+function Effects.damageTakenMult(player)
+	return Effects.hasMod(player, "Macrame") and Config.MacrameDamageTaken or 1
 end
 
 function Effects.addSpeed(player, duration)
@@ -64,7 +97,11 @@ function Effects.setChill(player, amount)
 end
 
 function Effects.damageMult(player)
-	return Effects.get(player).powerUntil > now() and 2 or 1
+	local m = Effects.get(player).powerUntil > now() and 2 or 1
+	if Effects.hasMod(player, "TrueStrike") then
+		m *= 1.5
+	end
+	return m
 end
 
 function Effects.clear(player)
@@ -86,6 +123,12 @@ task.spawn(function()
 				local jump = Config.Player.BaseJump
 				if s.speedUntil > t then
 					speed *= 1.6
+				end
+				if (s.mods.FastFeet or 0) > t then
+					speed *= 1.3
+				end
+				if (s.mods.HeavyFeet or 0) > t then
+					speed *= 0.8
 				end
 				speed -= s.clingers * Config.Clinger.SlowPerClinger
 				speed -= s.chill

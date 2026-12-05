@@ -70,7 +70,7 @@ local function visual(kind, model, cf)
 	end
 end
 
-local function apply(kind, player, pos)
+function PowerUps.apply(kind, player, pos)
 	local cfg = Config.PowerUps[kind]
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not hum then
@@ -156,7 +156,7 @@ local function makeSpot(kind, pos)
 			return
 		end
 		setVisible(false)
-		apply(kind, player, pos)
+		PowerUps.apply(kind, player, pos)
 		task.delay(Config.PowerUpRespawn, function()
 			setVisible(true)
 		end)

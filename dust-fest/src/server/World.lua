@@ -135,7 +135,7 @@ function World.start()
 								away = cf.RightVector
 							end
 							local push = cf.LookVector * 40 + away.Unit * 30 + Vector3.new(0, 45, 0)
-							hum:TakeDamage(Config.BikeHitDamage)
+							hum:TakeDamage(Config.BikeHitDamage * Effects.damageTakenMult(player))
 							Remotes.Knockback:FireClient(player, push)
 							Remotes.Hurt:FireClient(player, Config.BikeHitDamage)
 							PlayerData.notify(

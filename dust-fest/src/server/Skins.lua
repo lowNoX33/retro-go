@@ -241,6 +241,89 @@ function BUILD.GlitterUnicorn(char, add, k)
 	sparkles.Parent = root
 end
 
+function BUILD.SceneKid(char, add, k)
+	local head = char:FindFirstChild("Head")
+	hideHeadStuff(char, false)
+	local black = Color3.fromRGB(15, 15, 20)
+	local pink = Color3.fromRGB(255, 60, 170)
+	-- side-swept hair over one eye, with a hot pink streak
+	add(head, { Size = Vector3.new(1.15, 0.5, 1.15) * k, Color = black }, CFrame.new(0, 0.48 * k, 0.05 * k))
+	add(head, { Size = Vector3.new(0.75, 0.6, 0.15) * k, Color = black }, CFrame.new(-0.2 * k, 0.15 * k, -0.55 * k) * CFrame.Angles(0, 0, math.rad(-20)))
+	add(
+		head,
+		{ Size = Vector3.new(0.15, 0.6, 0.16) * k, Color = pink, Material = Enum.Material.Neon },
+		CFrame.new(-0.47 * k, 0.2 * k, -0.56 * k) * CFrame.Angles(0, 0, math.rad(-20))
+	)
+	-- cat-ear headband
+	for _, x in ipairs({ -1, 1 }) do
+		add(head, { Size = Vector3.new(0.35, 0.45, 0.12) * k, Color = pink }, CFrame.new(x * 0.35 * k, 0.85 * k, 0) * CFrame.Angles(0, 0, x * math.rad(-20)))
+	end
+	-- kandi bracelets stacked up both forearms
+	for _, armName in ipairs({ "LeftLowerArm", "RightLowerArm", "Left Arm", "Right Arm" }) do
+		local arm = char:FindFirstChild(armName)
+		if arm then
+			for i = 0, 3 do
+				add(arm, {
+					Size = Vector3.new(arm.Size.X * 1.2, 0.18, arm.Size.Z * 1.2),
+					Color = Color3.fromHSV(((i * 2) % 7) / 7, 0.8, 1),
+					Material = Enum.Material.Neon,
+				}, CFrame.new(0, arm.Size.Y * (0.3 - i * 0.2), 0))
+			end
+		end
+	end
+	-- studded belt
+	local lower = char:FindFirstChild("LowerTorso") or char:FindFirstChild("Torso")
+	if lower then
+		add(lower, { Size = Vector3.new(lower.Size.X * 1.06, 0.3, lower.Size.Z * 1.08), Color = black }, CFrame.new(0, lower.Size.Y * 0.3, 0))
+		for i = -2, 2 do
+			add(
+				lower,
+				{ Shape = Enum.PartType.Ball, Size = Vector3.new(0.16, 0.16, 0.16), Color = Color3.fromRGB(220, 220, 230), Material = Enum.Material.Metal },
+				CFrame.new(i * 0.3, lower.Size.Y * 0.3, -lower.Size.Z * 0.55)
+			)
+		end
+	end
+end
+
+function BUILD.MacrameMystic(char, add, k)
+	local head = char:FindFirstChild("Head")
+	local torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
+	hideHeadStuff(char, false)
+	local cream = Color3.fromRGB(240, 225, 195)
+	-- feather headband + round sunglasses
+	add(head, { Size = Vector3.new(1.08, 0.18, 1.08) * k, Color = Color3.fromRGB(150, 90, 50) }, CFrame.new(0, 0.3 * k, 0))
+	add(
+		head,
+		{ Size = Vector3.new(0.12, 0.8, 0.25) * k, Color = Color3.fromRGB(240, 240, 240) },
+		CFrame.new(0.4 * k, 0.65 * k, 0.4 * k) * CFrame.Angles(0, 0, math.rad(-15))
+	)
+	for _, x in ipairs({ -1, 1 }) do
+		add(head, {
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(0.06, 0.32, 0.32) * k,
+			Color = Color3.fromRGB(120, 60, 160),
+			Material = Enum.Material.Glass,
+			Reflectance = 0.3,
+		}, CFrame.new(x * 0.2 * k, 0.08 * k, -0.6 * k) * CFrame.Angles(0, math.rad(90), 0))
+	end
+	-- macrame vest with fringe
+	add(torso, { Size = torso.Size * Vector3.new(1.06, 0.85, 1.1), Color = cream, Material = Enum.Material.Fabric }, CFrame.new(0, 0.05, 0))
+	for i = 0, 7 do
+		local x = -torso.Size.X / 2 + 0.15 + i * (torso.Size.X - 0.3) / 7
+		add(
+			torso,
+			{ Size = Vector3.new(0.1, 0.7, 0.1), Color = cream, Material = Enum.Material.Fabric },
+			CFrame.new(x, -torso.Size.Y * 0.45 - 0.3, -torso.Size.Z * 0.56)
+		)
+	end
+	-- crystal pendant
+	add(torso, {
+		Size = Vector3.new(0.25, 0.45, 0.25),
+		Color = Color3.fromRGB(180, 100, 255),
+		Material = Enum.Material.Neon,
+	}, CFrame.new(0, 0.15, -torso.Size.Z * 0.6) * CFrame.Angles(0, math.rad(45), 0))
+end
+
 function Skins.apply(char, skinId)
 	if not char or not char.Parent then
 		return

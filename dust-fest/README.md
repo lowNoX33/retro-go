@@ -20,6 +20,15 @@ weirdos, and hit the dance floor **right on time**.
 - **EMS Eddie:** shows up when you're under 25% health, heals you, and wears a crazier outfit every visit.
 - **Power-ups:** Energy Drink (speed), Glow Stick Nunchucks (2x damage), Funnel Cake (heal),
   Bass Cannon (blast everything nearby and shake off all clingers).
+- **The Market** (just past the entrance, and a safe zone):
+  - **Good Vibes Only** (Moonbeam): Healing Crystals, Sage Bundles (clingers can't find you),
+    Macrame Shields (-35% damage), Funnel Cake, and the **Macrame Mystic** skin.
+  - **Kandi Kid Corner** (Pixel): Energy Drinks, Glow Stick Nunchucks, Bass Cannons, and the **Scene Kid** skin.
+  - Items go in your pockets. Use them any time with **Z X C V B N M** or by tapping the item bar.
+- **Mr. Bartholomew's Typewritten Fortunes:** a man in a bowler hat types your fortune for 25 coins.
+  You might get a blessing (speed, damage, 2x coins, *slower clock*, free item, jackpot) or a curse
+  (heavy feet, half coins, old friends spot you from twice as far). Odds are posted at the booth and in
+  the fortune window, because Roblox requires odds for paid random rolls. Edit them in `Config.Fortune`.
 - **Progression:** XP, levels, coins, saved progress, Best Score on the leaderboard.
 
 ## How it makes money
@@ -88,3 +97,10 @@ src/client/   HUD, shop, bikes, show             -> StarterPlayerScripts.Client
 
 If you edit scripts inside Studio instead, those changes live in your Studio file, not in `src/`.
 Pick one place to edit.
+
+## Future ideas
+
+- **Player-run booths:** players rent a market booth with coins, design items from preset parts and colors
+  (no uploads), name them (run through Roblox's text filter), and sell them to other players for coins.
+  The game takes a cut, which keeps the economy healthy. Real-Robux sales between players aren't possible
+  directly in-game, so this runs on coins. Build it once the game has steady players.

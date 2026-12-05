@@ -7,6 +7,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local PlayerData = require(script.Parent.PlayerData)
 local Companions = require(script.Parent.Companions)
 local Remotes = require(script.Parent.Remotes)
+local Effects = require(script.Parent.Effects)
 
 local Festival = {}
 
@@ -32,7 +33,7 @@ function Festival.setChill(player, on)
 end
 
 local function rate(player)
-	return (1 / Config.Clock.RealSecondsPerGameMinute) * (inChill[player] and Config.Clock.ChillTentMultiplier or 1)
+	return (1 / Config.Clock.RealSecondsPerGameMinute) * (inChill[player] and Config.Clock.ChillTentMultiplier or 1) * Effects.clockMult(player)
 end
 
 local function pushClock(player)
