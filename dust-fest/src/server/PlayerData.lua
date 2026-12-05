@@ -143,6 +143,7 @@ function PlayerData.snapshot(player)
 		completions = d.completions,
 		vip = PlayerData.isVIP(player),
 		doubleXP = PlayerData.hasPass(player, "DoubleXP"),
+		flowStaff = PlayerData.hasPass(player, "FlowStaff"),
 	}
 end
 

@@ -18,6 +18,15 @@ Config.CousinName = "Lil Ricky"
 Config.GamePasses = {
 	VIP = 0, -- VIP Backstage Pass: VIP lounge, gold [VIP] chat tag, +25% coins
 	DoubleXP = 0, -- 2x XP forever
+	FlowStaff = 0, -- LED Flow Staff: glowing blue weapon that can ZAP (stun) enemies
+}
+
+-- LED Flow Staff (Game Pass weapon). Same damage as the Pool Noodle,
+-- plus a chance on every hit to zap the enemy and freeze them.
+Config.FlowStaff = {
+	procChance = 0.15, -- 15% chance per enemy hit
+	stunSeconds = 2,
+	bossStunSeconds = 0.75, -- bosses shake it off faster
 }
 
 Config.DevProducts = {

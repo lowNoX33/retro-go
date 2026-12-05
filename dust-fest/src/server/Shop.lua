@@ -32,6 +32,9 @@ end
 
 local ACTIONS = {}
 
+-- Fires (player, passName) when a Game Pass is unlocked mid-game.
+Shop.PassGranted = Instance.new("BindableEvent")
+
 function ACTIONS.equip(player, id)
 	if not skinById(id) then
 		return false, "Unknown skin"
@@ -86,6 +89,7 @@ function ACTIONS.buyPass(player, name)
 			PlayerData.grantStudioPass(player, name)
 			grantFree(player, name)
 			onVIPChanged(player)
+			Shop.PassGranted:Fire(player, name)
 			return true, "Unlocked (Studio test)"
 		end
 		return false, "Coming soon!"
@@ -197,6 +201,13 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 		onVIPChanged(player)
 	elseif passId == Config.GamePasses.DoubleXP then
 		PlayerData.notify(player, "2x XP activated forever!", "good")
+	elseif passId == Config.GamePasses.FlowStaff then
+		PlayerData.notify(player, "LED Flow Staff unlocked! Check your hotbar.", "good")
+	end
+	for name, id in pairs(Config.GamePasses) do
+		if id == passId then
+			Shop.PassGranted:Fire(player, name)
+		end
 	end
 	for _, skin in ipairs(Config.Skins) do
 		if skin.gamePass == passId then

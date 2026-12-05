@@ -29,6 +29,8 @@ weirdos, and hit the dance floor **right on time**.
   You might get a blessing (speed, damage, 2x coins, *slower clock*, free item, jackpot) or a curse
   (heavy feet, half coins, old friends spot you from twice as far). Odds are posted at the booth and in
   the fortune window, because Roblox requires odds for paid random rolls. Edit them in `Config.Fortune`.
+- **LED Flow Staff** (Game Pass): a glowing blue staff with a light trail. Each hit has a 15% chance to
+  zap the enemy into a blue cage for 2 seconds. Tune it in `Config.FlowStaff`.
 - **Progression:** XP, levels, coins, saved progress, Best Score on the leaderboard.
 
 ## How it makes money
@@ -41,6 +43,7 @@ All optional, none of it pay-to-win:
 | Banana Suit Guy, Glitter Unicorn Bro | Game Pass (Robux) | Premium skins |
 | VIP Backstage Pass | Game Pass | VIP Lounge, gold [VIP] chat tag, +25% coins |
 | 2x XP | Game Pass | Double XP forever |
+| LED Flow Staff | Game Pass | Glowing blue weapon, same damage as the noodle, 15% chance per hit to zap an enemy frozen for 2s (bosses less) |
 | Revive | Developer Product | Get back up right where you went down |
 | Bag of Coins | Developer Product | +1000 coins |
 
@@ -65,10 +68,10 @@ While testing in Studio, anything that costs Robux unlocks for free so you can t
 ## Turn on the money (Game Passes and Developer Products)
 
 1. On https://create.roblox.com, open your experience > **Monetization > Passes**. Create:
-   `VIP Backstage Pass`, `2x XP`, `Banana Suit Guy`, `Glitter Unicorn Bro`. Put each on sale and set a price.
+   `VIP Backstage Pass`, `2x XP`, `LED Flow Staff`, `Banana Suit Guy`, `Glitter Unicorn Bro`. Put each on sale and set a price.
 2. **Monetization > Developer Products:** create `Revive` and `Bag of Coins`.
 3. Copy each item's numeric ID. In Studio, open **ReplicatedStorage > Shared > Config** and paste the IDs:
-   - `Config.GamePasses.VIP`, `Config.GamePasses.DoubleXP`
+   - `Config.GamePasses.VIP`, `Config.GamePasses.DoubleXP`, `Config.GamePasses.FlowStaff`
    - `Config.DevProducts.Revive`, `Config.DevProducts.CoinPack`
    - the `gamePass = 0` on the Banana and Glitter Unicorn lines in `Config.Skins`
 4. Publish again.

@@ -407,8 +407,10 @@ function Enemies.damage(model, amount, byPlayer, fromPos)
 end
 
 -- Swing hit-test: enemies in a cone in front of `cf`.
+-- Returns how many were hit, plus the list of models hit.
 function Enemies.hitInArc(player, cf, range, amount)
 	local hits = 0
+	local list = {}
 	local fwd = cf.LookVector
 	for model, e in pairs(active) do
 		if not e.dead and e.root.Parent then
@@ -420,11 +422,73 @@ function Enemies.hitInArc(player, cf, range, amount)
 				if dot > 0.15 or flat.Magnitude < 4 then
 					Enemies.damage(model, amount, player, cf.Position)
 					hits += 1
+					table.insert(list, model)
 				end
 			end
 		end
 	end
-	return hits
+	return hits, list
+end
+
+-- Freeze an enemy in a blue electric cage (LED Flow Staff zap).
+-- Bosses only lock up for a moment.
+function Enemies.stun(model, seconds, byPlayer)
+	local e = active[model]
+	if not e or e.dead or e.hum.Health <= 0 then
+		return false
+	end
+	if e.cfg.boss then
+		seconds = math.min(seconds, Config.FlowStaff.bossStunSeconds)
+	end
+	local now = os.clock()
+	if (e.stunnedUntil or 0) <= now then
+		e.speedBeforeStun = e.hum.WalkSpeed
+	end
+	e.stunnedUntil = math.max(e.stunnedUntil or 0, now + seconds)
+	e.hum.WalkSpeed = 0
+	e.hum:MoveTo(e.root.Position)
+
+	local scale = e.cfg.scale or 1
+	local old = model:FindFirstChild("StaffZap")
+	if old then
+		old:Destroy()
+	end
+	local cage = Util.part({
+		Name = "StaffZap",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(7, 7, 7) * scale,
+		CFrame = e.root.CFrame,
+		Material = Enum.Material.ForceField,
+		Color = Color3.fromRGB(60, 160, 255),
+		Transparency = 0.1,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+		Massless = true,
+		Anchored = false,
+		Parent = model,
+	})
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = e.root
+	weld.Part1 = cage
+	weld.Parent = cage
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(80, 180, 255)
+	light.Brightness = 3
+	light.Range = 14
+	light.Parent = cage
+	Debris:AddItem(cage, seconds)
+	Util.sound(e.root, "rbxasset://sounds/electronicpingshort.wav", 0.6, 0.8)
+
+	if byPlayer then
+		Remotes.DamageNumber:FireClient(byPlayer, e.root.Position + Vector3.new(0, 4 * scale, 0), "ZAPPED!", "zap")
+	end
+	task.delay(seconds, function()
+		if active[model] and not e.dead and os.clock() >= (e.stunnedUntil or 0) and e.hum.WalkSpeed == 0 then
+			e.hum.WalkSpeed = e.speedBeforeStun or e.cfg.speed
+		end
+	end)
+	return true
 end
 
 -- Everything within `radius` (used by the Bass Cannon).
@@ -731,7 +795,10 @@ RunService.Heartbeat:Connect(function(dt)
 			if (e.root.Position - e.home).Magnitude > leash then
 				e.returning = true
 			end
-			if e.returning then
+			if (e.stunnedUntil or 0) > now then
+				-- Zapped: frozen, does nothing.
+				e.hum:MoveTo(e.root.Position)
+			elseif e.returning then
 				releaseSlot(e)
 				e.hum:MoveTo(e.home)
 				if (e.root.Position - e.home).Magnitude < 15 then

@@ -333,7 +333,8 @@ function damageNumber(pos, text, kind)
 	local label = UI.label(text, {
 		Size = UDim2.fromScale(1, 1),
 		Font = Enum.Font.GothamBlack,
-		TextColor3 = kind == "coins" and T.Gold or (kind == "ouch" and Color3.fromRGB(255, 90, 90) or Color3.fromRGB(255, 255, 255)),
+		TextColor3 = kind == "coins" and T.Gold
+			or (kind == "ouch" and Color3.fromRGB(255, 90, 90) or (kind == "zap" and Color3.fromRGB(90, 200, 255) or Color3.fromRGB(255, 255, 255))),
 		TextStrokeTransparency = 0,
 		Parent = bb,
 	})
@@ -496,6 +497,18 @@ local function refreshShop()
 			function()
 				if not state.doubleXP then
 					shopAction("buyPass", "DoubleXP")
+				end
+			end
+		)
+		local staffPrice = robuxPrice(Config.GamePasses.FlowStaff, Enum.InfoType.GamePass)
+		row(
+			"LED Flow Staff",
+			"Glowing blue staff. Every hit has a 15% chance to ZAP an enemy frozen for 2s.",
+			state.flowStaff and "OWNED" or (staffPrice and ("R$ " .. staffPrice) or "BUY"),
+			state.flowStaff and Color3.fromRGB(70, 70, 90) or Color3.fromRGB(60, 150, 255),
+			function()
+				if not state.flowStaff then
+					shopAction("buyPass", "FlowStaff")
 				end
 			end
 		)

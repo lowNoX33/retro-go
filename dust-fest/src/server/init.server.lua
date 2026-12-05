@@ -32,6 +32,7 @@ task.spawn(Clingers.start)
 PowerUps.Clingers = Clingers
 Combat.Swung.Event:Connect(Clingers.onSwing)
 Shop.Revive = Festival.revive
+Shop.PassGranted.Event:Connect(Combat.onPassGranted)
 
 -- Story progress from boss kills
 Enemies.Defeated.Event:Connect(function(enemyType, winners)
