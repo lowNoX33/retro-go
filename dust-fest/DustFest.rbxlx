@@ -44,9 +44,9 @@ Config.CoinPackAmount = 1000
 -- a sound > "Copy Asset ID" and paste the number below. 0 = no sound yet
 -- (the text label still shows). Tip: sounds made by "Roblox" always work.
 Config.HitSounds = {
-	Raver = { ids = { 0 }, label = "WOOOO!" },
-	Hippie = { ids = { 0 }, label = "*GRUNT*" },
-	Mime = { ids = { 0 }, label = "*pfffft*" },
+	Raver = { ids = { 95139591685380 }, label = "WOOOO!" },
+	Hippie = { ids = { 90379926123523 }, label = "*GRUNT*" },
+	Robot = { ids = { 136873378037145 }, label = "*pfffft*" },
 	MegaphoneGuy = { ids = { 0 }, label = "HEY!!" },
 	Effigy = { ids = { 0 }, label = "*CRACKLE*" },
 	Bike = { ids = { 0 }, label = "BEEP BEEP!" },
@@ -144,14 +144,14 @@ Config.Enemies = {
 		range = 5,
 		cooldown = 1.1,
 	},
-	Mime = {
-		display = "Menacing Mime",
+	Robot = { -- a guy in a homemade cardboard robot suit
+		display = "Cardboard Bot",
 		health = 55,
 		damage = 5,
 		speed = 13,
 		xp = 18,
 		coins = 7,
-		attack = "box",
+		attack = "zap",
 		range = 7,
 		cooldown = 7,
 	},
@@ -198,10 +198,10 @@ Config.EnemySpawns = {
 	{ type = "Raver", count = 3, center = Vector3.new(-70, 0, -225), radius = 30, hp = 0.8, dmg = 0.7, aggro = 35 },
 	-- Art Desert: real packs
 	{ type = "Raver", count = 5, center = Vector3.new(-50, 0, -440), radius = 55 },
-	{ type = "Mime", count = 3, center = Vector3.new(55, 0, -420), radius = 50 },
+	{ type = "Robot", count = 3, center = Vector3.new(55, 0, -420), radius = 50 },
 	{ type = "Hippie", count = 3, center = Vector3.new(-40, 0, -560), radius = 30 },
 	-- Near the Main Stage: the toughest crowd
-	{ type = "Mime", count = 2, center = Vector3.new(40, 0, -590), radius = 25, hp = 1.2, dmg = 1.2 },
+	{ type = "Robot", count = 2, center = Vector3.new(40, 0, -590), radius = 25, hp = 1.2, dmg = 1.2 },
 }
 
 -- Only this many enemies can attack you at once; the rest hang back
@@ -1711,8 +1711,8 @@ local function hurtPlayer(target, amount, knock, source)
 		if now - (source.lastNoise or 0) > 0.3 then
 			source.lastNoise = now
 			label = Util.hitSound(source.type, source.root)
-			if source.type == "Mime" then
-				-- the mime's secret weapon
+			if source.type == "Robot" then
+				-- the robot suit's... exhaust system
 				local puff = Instance.new("Smoke")
 				puff.Color = Color3.fromRGB(150, 200, 80)
 				puff.Opacity = 0.3
@@ -1801,20 +1801,45 @@ function LOOKS.Raver(model)
 	end
 end
 
-function LOOKS.Mime(model)
+-- A guy in a homemade robot suit: cardboard box head with glowing eye
+-- slits, dryer-duct arms, an antenna, and a control panel on his chest.
+function LOOKS.Robot(model)
 	local head = bodyPart(model, "Head")
-	local k = head.Size.Y
-	deco(head, {
-		Shape = Enum.PartType.Cylinder,
-		Size = Vector3.new(0.25, 1.2, 1.2) * k,
-		Color = Color3.fromRGB(20, 20, 20),
-	}, CFrame.new(0.1 * k, 0.6 * k, 0) * CFrame.Angles(0, 0, math.rad(80)))
 	local torso = bodyPart(model, "UpperTorso", "Torso")
-	for i = 0, 2 do
-		deco(torso, {
-			Size = Vector3.new(torso.Size.X * 1.04, torso.Size.Y * 0.1, torso.Size.Z * 1.04),
-			Color = Color3.fromRGB(15, 15, 15),
-		}, CFrame.new(0, torso.Size.Y * (0.3 - i * 0.3), 0))
+	local k = head.Size.Y
+	local cardboard = Color3.fromRGB(190, 150, 100)
+	deco(head, { Size = Vector3.new(1.7, 1.6, 1.7) * k, Color = cardboard, Material = Enum.Material.Cardboard }, CFrame.new(0, 0.15 * k, 0))
+	for _, x in ipairs({ -0.35, 0.35 }) do
+		deco(
+			head,
+			{ Size = Vector3.new(0.45, 0.15, 0.05) * k, Color = Color3.fromRGB(255, 60, 60), Material = Enum.Material.Neon },
+			CFrame.new(x * k, 0.3 * k, -0.86 * k)
+		)
+	end
+	deco(head, { Size = Vector3.new(0.8, 0.1, 0.05) * k, Color = Color3.fromRGB(40, 40, 40) }, CFrame.new(0, -0.2 * k, -0.86 * k))
+	deco(head, { Size = Vector3.new(0.1, 0.9, 0.1) * k, Color = Color3.fromRGB(180, 180, 190), Material = Enum.Material.Metal }, CFrame.new(0, 1.35 * k, 0))
+	deco(
+		head,
+		{ Shape = Enum.PartType.Ball, Size = Vector3.new(0.3, 0.3, 0.3) * k, Color = Color3.fromRGB(80, 200, 255), Material = Enum.Material.Neon },
+		CFrame.new(0, 1.85 * k, 0)
+	)
+	-- cardboard body box + control panel
+	deco(torso, { Size = torso.Size * Vector3.new(1.25, 1.1, 1.4), Color = cardboard, Material = Enum.Material.Cardboard }, CFrame.new())
+	for i, c in ipairs({ Color3.fromRGB(255, 60, 60), Color3.fromRGB(60, 255, 120), Color3.fromRGB(255, 220, 60) }) do
+		deco(torso, { Size = Vector3.new(0.22, 0.22, 0.05), Color = c, Material = Enum.Material.Neon }, CFrame.new((i - 2) * 0.35, 0.2, -torso.Size.Z * 0.72))
+	end
+	deco(torso, { Size = Vector3.new(0.9, 0.3, 0.05), Color = Color3.fromRGB(30, 30, 30) }, CFrame.new(0, -0.3, -torso.Size.Z * 0.72))
+	-- dryer-duct arms (shiny silver tubes)
+	for _, name in ipairs({ "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm", "Left Arm", "Right Arm" }) do
+		local arm = model:FindFirstChild(name)
+		if arm then
+			deco(arm, {
+				Shape = Enum.PartType.Cylinder,
+				Size = Vector3.new(arm.Size.Y * 0.95, arm.Size.X * 1.5, arm.Size.X * 1.5),
+				Color = Color3.fromRGB(200, 200, 210),
+				Material = Enum.Material.Foil,
+			}, Util.UPRIGHT)
+		end
 	end
 end
 
@@ -1886,8 +1911,8 @@ local COLORS = {
 			pants = Color3.fromRGB(25, 25, 30),
 		}
 	end,
-	Mime = function()
-		return { skin = Color3.fromRGB(245, 245, 245), shirt = Color3.fromRGB(245, 245, 245), pants = Color3.fromRGB(20, 20, 20) }
+	Robot = function()
+		return { skin = Color3.fromRGB(200, 200, 210), shirt = Color3.fromRGB(190, 150, 100), pants = Color3.fromRGB(110, 110, 120) }
 	end,
 	MegaphoneGuy = function()
 		return { skin = Color3.fromRGB(234, 184, 146), shirt = Color3.fromRGB(220, 40, 40), pants = Color3.fromRGB(190, 170, 120) }
@@ -2079,7 +2104,7 @@ end
 local LINES = {
 	Hippie = { "Feel the RHYTHM, man!", "Join the circle, dude!", "Bongo vibes incoming!", "Peace, love, and PERCUSSION!" },
 	Raver = { "PLUR, BRO!!", "You're blocking my vibe!", "UNTZ UNTZ UNTZ", "Get outta my glow zone!" },
-	Mime = { "...", "*pretends to be very angry*", "*mimes punching you*", "*builds an invisible box*" },
+	Robot = { "BEEP. BOOP. I AM A REAL ROBOT.", "DO NOT LOOK AT MY TAPE.", "INITIATING... DANCE MODE.", "MY MOM MADE THIS SUIT." },
 	MegaphoneGuy = { "ATTENTION FESTIVAL GOERS!!", "THIS CAMPSITE IS RESERVED!!", "NOBODY LEAVES MY ZONE!!", "CAN EVERYONE HEAR ME?!" },
 	Effigy = { "THE MAIN STAGE IS MINE...", "YOU... WILL... MISS... THE... SHOW...", "*ominous crackling*" },
 }
@@ -2152,18 +2177,18 @@ function BEHAVIOR.bongo(e, target, now)
 	end
 end
 
--- Mimes trap you in an invisible box (then slap you while you're stuck).
-function BEHAVIOR.box(e, target, now)
+-- Cardboard Bots zap you in an electric cage (then bonk you while you're stuck).
+function BEHAVIOR.zap(e, target, now)
 	e.hum:MoveTo(target.root.Position)
 	if target.dist <= e.cfg.range and now - e.lastAttack >= e.cfg.cooldown and not Enemies.isSafe(target.root.Position) then
 		e.lastAttack = now
 		if not Effects.stun(target.player, 2.5) then
 			return
 		end
-		Util.say(e.model, "*traps you in an invisible box*", 2.5)
-		Remotes.Notify:FireClient(target.player, "TRAPPED IN AN INVISIBLE BOX!", "bad")
+		Util.say(e.model, "*ZZZAP* SYSTEMS JAMMED!", 2.5)
+		Remotes.Notify:FireClient(target.player, "ZAPPED! You're stuck in an electric cage!", "bad")
 		local box = Instance.new("Model")
-		box.Name = "MimeBox"
+		box.Name = "ZapCage"
 		local c = target.root.Position
 		for _, side in ipairs({
 			{ Vector3.new(0, 0, 3), Vector3.new(6, 7, 0.2) },
@@ -2175,9 +2200,9 @@ function BEHAVIOR.box(e, target, now)
 			Util.part({
 				Size = side[2],
 				CFrame = CFrame.new(c + side[1]),
-				Material = Enum.Material.Glass,
-				Transparency = 0.8,
-				Color = Color3.fromRGB(200, 230, 255),
+				Material = Enum.Material.ForceField,
+				Transparency = 0.2,
+				Color = Color3.fromRGB(80, 200, 255),
 				CanCollide = false,
 				CanQuery = false,
 				CanTouch = false,

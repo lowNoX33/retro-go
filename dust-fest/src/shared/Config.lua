@@ -32,9 +32,9 @@ Config.CoinPackAmount = 1000
 -- a sound > "Copy Asset ID" and paste the number below. 0 = no sound yet
 -- (the text label still shows). Tip: sounds made by "Roblox" always work.
 Config.HitSounds = {
-	Raver = { ids = { 0 }, label = "WOOOO!" },
-	Hippie = { ids = { 0 }, label = "*GRUNT*" },
-	Mime = { ids = { 0 }, label = "*pfffft*" },
+	Raver = { ids = { 95139591685380 }, label = "WOOOO!" },
+	Hippie = { ids = { 90379926123523 }, label = "*GRUNT*" },
+	Robot = { ids = { 136873378037145 }, label = "*pfffft*" },
 	MegaphoneGuy = { ids = { 0 }, label = "HEY!!" },
 	Effigy = { ids = { 0 }, label = "*CRACKLE*" },
 	Bike = { ids = { 0 }, label = "BEEP BEEP!" },
@@ -132,14 +132,14 @@ Config.Enemies = {
 		range = 5,
 		cooldown = 1.1,
 	},
-	Mime = {
-		display = "Menacing Mime",
+	Robot = { -- a guy in a homemade cardboard robot suit
+		display = "Cardboard Bot",
 		health = 55,
 		damage = 5,
 		speed = 13,
 		xp = 18,
 		coins = 7,
-		attack = "box",
+		attack = "zap",
 		range = 7,
 		cooldown = 7,
 	},
@@ -186,10 +186,10 @@ Config.EnemySpawns = {
 	{ type = "Raver", count = 3, center = Vector3.new(-70, 0, -225), radius = 30, hp = 0.8, dmg = 0.7, aggro = 35 },
 	-- Art Desert: real packs
 	{ type = "Raver", count = 5, center = Vector3.new(-50, 0, -440), radius = 55 },
-	{ type = "Mime", count = 3, center = Vector3.new(55, 0, -420), radius = 50 },
+	{ type = "Robot", count = 3, center = Vector3.new(55, 0, -420), radius = 50 },
 	{ type = "Hippie", count = 3, center = Vector3.new(-40, 0, -560), radius = 30 },
 	-- Near the Main Stage: the toughest crowd
-	{ type = "Mime", count = 2, center = Vector3.new(40, 0, -590), radius = 25, hp = 1.2, dmg = 1.2 },
+	{ type = "Robot", count = 2, center = Vector3.new(40, 0, -590), radius = 25, hp = 1.2, dmg = 1.2 },
 }
 
 -- Only this many enemies can attack you at once; the rest hang back

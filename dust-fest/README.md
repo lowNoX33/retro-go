@@ -11,8 +11,8 @@ weirdos, and hit the dance floor **right on time**.
   the dance floor.
 - **Festival clock:** every run starts at 6:00 PM. The show is at midnight (about 15 real minutes).
   Your score depends on how close to midnight you reach the dance floor. Too early or too late costs points.
-- **Enemies:** Drum Circle Hippies (bongo stun waves), Rogue Ravers (fast), Menacing Mimes
-  (invisible-box trap), plus two bosses.
+- **Enemies:** Drum Circle Hippies (bongo stun waves), Rogue Ravers (fast), Cardboard Bots
+  (a guy in a robot suit who zaps you into an electric cage), plus two bosses.
 - **Clingers:** people from high school chase you and latch on. Mash JUMP to shake them off.
 - **Crazy art bikes:** a fish, a cupcake, a disco duck and a flower bike. They ride loops and run you over.
 - **Tents:** Medic Tents heal you and are safe zones. The **Chill Tent** pulls you in, slows you
@@ -77,7 +77,7 @@ Optional: paste music IDs from the Creator Store (Audio) into `Config.Music`.
 
 ## Enemy hit sounds
 
-Each enemy makes its own noise when it hits you (ravers "WOOOO!", hippies grunt, mimes... fart).
+Each enemy makes its own noise when it hits you (ravers "WOOOO!", hippies grunt, Cardboard Bots... fart).
 To pick the sounds:
 
 1. In Studio: **View > Toolbox**, then switch the dropdown to **Audio**.
