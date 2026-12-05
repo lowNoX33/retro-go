@@ -75,6 +75,19 @@ While testing in Studio, anything that costs Robux unlocks for free so you can t
 
 Optional: paste music IDs from the Creator Store (Audio) into `Config.Music`.
 
+## Enemy hit sounds
+
+Each enemy makes its own noise when it hits you (ravers "WOOOO!", hippies grunt, mimes... fart).
+To pick the sounds:
+
+1. In Studio: **View > Toolbox**, then switch the dropdown to **Audio**.
+2. Search ("woo", "grunt", "fart", "beep") and click a sound to preview it.
+3. Right-click the one you like > **Copy Asset ID**.
+4. Open **ReplicatedStorage > Shared > Config**, find `Config.HitSounds`, and replace the `0` with the ID.
+   You can list several IDs (`ids = { 123, 456 }`) and the game picks one at random each hit.
+
+Sounds uploaded by **Roblox** itself always work in any game. Sounds from other creators might be private and play silently.
+
 ## Tweaking
 
 Almost everything lives in `src/shared/Config.lua`: prices, enemy health and damage, the clock speed,

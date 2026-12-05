@@ -26,6 +26,20 @@ Config.DevProducts = {
 }
 Config.CoinPackAmount = 1000
 
+-- HIT SOUNDS: the noise each enemy makes when it hits you.
+-- To pick sounds: in Studio open View > Toolbox, choose the Audio category,
+-- search (e.g. "woo", "grunt", "fart"), click to preview, then right-click
+-- a sound > "Copy Asset ID" and paste the number below. 0 = no sound yet
+-- (the text label still shows). Tip: sounds made by "Roblox" always work.
+Config.HitSounds = {
+	Raver = { ids = { 0 }, label = "WOOOO!" },
+	Hippie = { ids = { 0 }, label = "*GRUNT*" },
+	Mime = { ids = { 0 }, label = "*pfffft*" },
+	MegaphoneGuy = { ids = { 0 }, label = "HEY!!" },
+	Effigy = { ids = { 0 }, label = "*CRACKLE*" },
+	Bike = { ids = { 0 }, label = "BEEP BEEP!" },
+}
+
 -- Optional music. Find free tracks in the Creator Store (Audio) and paste IDs.
 Config.Music = {
 	Festival = 0,

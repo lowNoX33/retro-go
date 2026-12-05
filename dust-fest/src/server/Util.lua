@@ -26,6 +26,25 @@ function Util.cylinder(props, height, diameter, cframe)
 	props.Shape = Enum.PartType.Cylinder
 	props.Size = Vector3.new(height, diameter, diameter)
 	props.CFrame = cframe * UPRIGHT
+	-- Play a hit sound from Config.HitSounds (random pick + random pitch so it
+	-- doesn't get repetitive). Returns the text label to show.
+	function Util.hitSound(kind, parent)
+		local cfg = require(game:GetService("ReplicatedStorage").Shared.Config).HitSounds[kind]
+		if not cfg then
+			return nil
+		end
+		local ids = {}
+		for _, id in ipairs(cfg.ids or {}) do
+			if id ~= 0 then
+				table.insert(ids, id)
+			end
+		end
+		if #ids > 0 and parent then
+			Util.sound(parent, "rbxassetid://" .. ids[math.random(1, #ids)], 0.8, 0.9 + math.random() * 0.25)
+		end
+		return cfg.label
+	end
+
 	return Util.part(props)
 end
 Util.UPRIGHT = UPRIGHT
@@ -336,10 +355,12 @@ function Util.ring(pos, color, maxSize, time)
 	game:GetService("Debris"):AddItem(ring, (time or 0.5) + 0.1)
 end
 
-function Util.sound(parent, id, volume)
+function Util.sound(parent, id, volume, speed)
 	local s = Instance.new("Sound")
 	s.SoundId = id
 	s.Volume = volume or 0.6
+	s.PlaybackSpeed = speed or 1
+	s.RollOffMaxDistance = 120
 	s.Parent = parent
 	s:Play()
 	game:GetService("Debris"):AddItem(s, 4)

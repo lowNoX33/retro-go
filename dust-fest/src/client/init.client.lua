@@ -294,7 +294,7 @@ function damageNumber(pos, text, kind)
 	anchor.Parent = workspace
 	local bb = UI.new(
 		"BillboardGui",
-		{ Size = UDim2.fromOffset(kind == "ouch" and 170 or 100, 26), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 120, Parent = anchor }
+		{ Size = UDim2.fromOffset(kind == "ouch" and 230 or 100, 26), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 120, Parent = anchor }
 	)
 	local label = UI.label(text, {
 		Size = UDim2.fromScale(1, 1),

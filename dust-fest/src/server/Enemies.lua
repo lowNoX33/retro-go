@@ -44,7 +44,30 @@ local function hurtPlayer(target, amount, knock, source)
 	end
 	amount *= Effects.damageTakenMult(target.player)
 	target.hum:TakeDamage(amount)
-	Remotes.Hurt:FireClient(target.player, amount, source and source.cfg.display, source and source.model)
+	local label
+	if source then
+		local now = os.clock()
+		-- One noise per attack (bongo waves can hit several people at once).
+		if now - (source.lastNoise or 0) > 0.3 then
+			source.lastNoise = now
+			label = Util.hitSound(source.type, source.root)
+			if source.type == "Mime" then
+				-- the mime's secret weapon
+				local puff = Instance.new("Smoke")
+				puff.Color = Color3.fromRGB(150, 200, 80)
+				puff.Opacity = 0.3
+				puff.RiseVelocity = 1
+				puff.Size = 3
+				local lower = source.model:FindFirstChild("LowerTorso") or source.root
+				puff.Parent = lower
+				Debris:AddItem(puff, 1.5)
+			end
+		else
+			label = Config.HitSounds[source.type] and Config.HitSounds[source.type].label
+		end
+	end
+	local name = source and (source.cfg.display .. (label and (": " .. label) or "")) or nil
+	Remotes.Hurt:FireClient(target.player, amount, name, source and source.model)
 	if knock then
 		Remotes.Knockback:FireClient(target.player, knock)
 	end
