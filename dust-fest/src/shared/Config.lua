@@ -176,18 +176,31 @@ Config.Enemies = {
 }
 
 -- Where regular enemies hang out. They respawn after being knocked out.
+-- Difficulty ramps up as you go deeper. Optional per-group tuning:
+--   hp / dmg = multipliers on the enemy's health and damage
+--   aggro    = how close you have to get before they notice you
 Config.EnemySpawns = {
-	{ type = "Hippie", count = 5, center = Vector3.new(70, 0, -230), radius = 30 },
-	{ type = "Raver", count = 4, center = Vector3.new(-60, 0, -210), radius = 40 },
+	-- Camp Village (first area): a few weak stragglers to learn on
+	{ type = "Raver", count = 2, center = Vector3.new(30, 0, -150), radius = 25, hp = 0.6, dmg = 0.5, aggro = 28 },
+	{ type = "Hippie", count = 2, center = Vector3.new(70, 0, -230), radius = 15, hp = 0.8, dmg = 0.6, aggro = 32 },
+	{ type = "Raver", count = 3, center = Vector3.new(-70, 0, -225), radius = 30, hp = 0.8, dmg = 0.7, aggro = 35 },
+	-- Art Desert: real packs
 	{ type = "Raver", count = 5, center = Vector3.new(-50, 0, -440), radius = 55 },
-	{ type = "Mime", count = 4, center = Vector3.new(55, 0, -420), radius = 50 },
+	{ type = "Mime", count = 3, center = Vector3.new(55, 0, -420), radius = 50 },
 	{ type = "Hippie", count = 3, center = Vector3.new(-40, 0, -560), radius = 30 },
-	{ type = "Mime", count = 2, center = Vector3.new(40, 0, -590), radius = 25 },
+	-- Near the Main Stage: the toughest crowd
+	{ type = "Mime", count = 2, center = Vector3.new(40, 0, -590), radius = 25, hp = 1.2, dmg = 1.2 },
 }
+
+-- Only this many enemies can attack you at once; the rest hang back
+-- and wait their turn (no more getting mobbed).
+Config.MaxAttackersPerPlayer = 2
+-- After being stunned, you can't be stunned again for this long.
+Config.StunImmunity = 2
 Config.EnemyRespawn = 15
 
 Config.ClingerSpawns = {
-	{ count = 3, center = Vector3.new(0, 0, -150), radius = 60 },
+	{ count = 2, center = Vector3.new(0, 0, -185), radius = 50 },
 	{ count = 3, center = Vector3.new(10, 0, -420), radius = 80 },
 }
 

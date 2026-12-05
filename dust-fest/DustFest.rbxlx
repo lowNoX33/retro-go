@@ -188,18 +188,31 @@ Config.Enemies = {
 }
 
 -- Where regular enemies hang out. They respawn after being knocked out.
+-- Difficulty ramps up as you go deeper. Optional per-group tuning:
+--   hp / dmg = multipliers on the enemy's health and damage
+--   aggro    = how close you have to get before they notice you
 Config.EnemySpawns = {
-	{ type = "Hippie", count = 5, center = Vector3.new(70, 0, -230), radius = 30 },
-	{ type = "Raver", count = 4, center = Vector3.new(-60, 0, -210), radius = 40 },
+	-- Camp Village (first area): a few weak stragglers to learn on
+	{ type = "Raver", count = 2, center = Vector3.new(30, 0, -150), radius = 25, hp = 0.6, dmg = 0.5, aggro = 28 },
+	{ type = "Hippie", count = 2, center = Vector3.new(70, 0, -230), radius = 15, hp = 0.8, dmg = 0.6, aggro = 32 },
+	{ type = "Raver", count = 3, center = Vector3.new(-70, 0, -225), radius = 30, hp = 0.8, dmg = 0.7, aggro = 35 },
+	-- Art Desert: real packs
 	{ type = "Raver", count = 5, center = Vector3.new(-50, 0, -440), radius = 55 },
-	{ type = "Mime", count = 4, center = Vector3.new(55, 0, -420), radius = 50 },
+	{ type = "Mime", count = 3, center = Vector3.new(55, 0, -420), radius = 50 },
 	{ type = "Hippie", count = 3, center = Vector3.new(-40, 0, -560), radius = 30 },
-	{ type = "Mime", count = 2, center = Vector3.new(40, 0, -590), radius = 25 },
+	-- Near the Main Stage: the toughest crowd
+	{ type = "Mime", count = 2, center = Vector3.new(40, 0, -590), radius = 25, hp = 1.2, dmg = 1.2 },
 }
+
+-- Only this many enemies can attack you at once; the rest hang back
+-- and wait their turn (no more getting mobbed).
+Config.MaxAttackersPerPlayer = 2
+-- After being stunned, you can't be stunned again for this long.
+Config.StunImmunity = 2
 Config.EnemyRespawn = 15
 
 Config.ClingerSpawns = {
-	{ count = 3, center = Vector3.new(0, 0, -150), radius = 60 },
+	{ count = 2, center = Vector3.new(0, 0, -185), radius = 50 },
 	{ count = 3, center = Vector3.new(10, 0, -420), radius = 80 },
 }
 
@@ -1544,10 +1557,18 @@ function Effects.addPower(player, duration)
 	pushBuffs(player)
 end
 
+-- Returns false if the player just got un-stunned and is briefly immune
+-- (so a group of hippies can't chain-stun you to death).
 function Effects.stun(player, duration)
 	local s = Effects.get(player)
-	s.stunUntil = math.max(s.stunUntil, now() + duration)
+	local t = now()
+	if t < (s.stunImmuneUntil or 0) then
+		return false
+	end
+	s.stunUntil = math.max(s.stunUntil, t + duration)
+	s.stunImmuneUntil = s.stunUntil + Config.StunImmunity
 	pushBuffs(player)
+	return true
 end
 
 function Effects.isStunned(player)
@@ -1624,6 +1645,7 @@ return Effects
         <Properties>
           <string name="Name">Enemies</string>
           <string name="Source"><![CDATA[-- Enemy NPCs: spawning, looks, AI, attacks, bosses and rewards.
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
@@ -1642,6 +1664,19 @@ folder.Name = "Enemies"
 folder.Parent = workspace
 
 local active = {} -- [model] = enemy record
+
+-- Attack slots (see trySlot below).
+local slots = {} -- [player] = { [enemyRecord] = true }
+
+local function releaseSlot(e)
+	if e.slotFor then
+		local set = slots[e.slotFor]
+		if set then
+			set[e] = nil
+		end
+		e.slotFor = nil
+	end
+end
 
 ----------------------------------------------------------------------
 -- Safe zones: enemies ignore players in medic tents / the VIP lounge
@@ -1866,7 +1901,13 @@ local COLORS = {
 -- Spawning
 ----------------------------------------------------------------------
 local function spawnEnemy(enemyType, pos, group)
-	local cfg = Config.Enemies[enemyType]
+	-- Each enemy gets its own copy of its stats, tuned by its spawn group.
+	local cfg = table.clone(Config.Enemies[enemyType])
+	if group then
+		cfg.health = math.floor(cfg.health * (group.hp or 1))
+		cfg.damage = math.max(1, math.floor(cfg.damage * (group.dmg or 1) + 0.5))
+		cfg.aggro = group.aggro or cfg.aggro
+	end
 	local colors = COLORS[enemyType]()
 	local model, hum, root = Util.makeNPC({
 		name = enemyType,
@@ -1929,6 +1970,7 @@ function Enemies._onDeath(e)
 	end
 	e.dead = true
 	active[e.model] = nil
+	releaseSlot(e)
 
 	local t = os.clock()
 	local winners = {}
@@ -2102,8 +2144,9 @@ function BEHAVIOR.bongo(e, target, now)
 		for _, t in ipairs(Util.playersNear(e.root.Position, e.cfg.range)) do
 			if not Enemies.isSafe(t.root.Position) then
 				hurtPlayer(t, e.cfg.damage, nil, e)
-				Effects.stun(t.player, 1.2)
-				Remotes.Notify:FireClient(t.player, "Bongo'd! Stunned!", "bad")
+				if Effects.stun(t.player, 1.2) then
+					Remotes.Notify:FireClient(t.player, "Bongo'd! Stunned!", "bad")
+				end
 			end
 		end
 	end
@@ -2114,7 +2157,9 @@ function BEHAVIOR.box(e, target, now)
 	e.hum:MoveTo(target.root.Position)
 	if target.dist <= e.cfg.range and now - e.lastAttack >= e.cfg.cooldown and not Enemies.isSafe(target.root.Position) then
 		e.lastAttack = now
-		Effects.stun(target.player, 2.5)
+		if not Effects.stun(target.player, 2.5) then
+			return
+		end
 		Util.say(e.model, "*traps you in an invisible box*", 2.5)
 		Remotes.Notify:FireClient(target.player, "TRAPPED IN AN INVISIBLE BOX!", "bad")
 		local box = Instance.new("Model")
@@ -2238,6 +2283,61 @@ local function wander(e, now)
 	end
 end
 
+----------------------------------------------------------------------
+-- Attack slots: only a couple of enemies fight you at once. The rest
+-- circle at a distance until a slot opens (bosses don't need a slot).
+----------------------------------------------------------------------
+-- (slots + releaseSlot are declared near the top of the file)
+
+local function trySlot(e, player)
+	if e.cfg.boss then
+		return true
+	end
+	if e.slotFor == player then
+		return true
+	end
+	releaseSlot(e)
+	local set = slots[player]
+	if not set then
+		set = {}
+		slots[player] = set
+	end
+	local count = 0
+	for other in pairs(set) do
+		if other.dead or not other.model.Parent then
+			set[other] = nil
+		else
+			count += 1
+		end
+	end
+	if count < Config.MaxAttackersPerPlayer then
+		set[e] = true
+		e.slotFor = player
+		return true
+	end
+	return false
+end
+
+-- Wait your turn: hover in a ring around the target, facing them.
+local function waitTurn(e, target)
+	local offset = e.root.Position - target.root.Position
+	offset = Vector3.new(offset.X, 0, offset.Z)
+	if offset.Magnitude < 0.1 then
+		offset = Vector3.new(1, 0, 0)
+	end
+	local want = 14
+	if math.abs(offset.Magnitude - want) > 3 then
+		e.hum:MoveTo(target.root.Position + offset.Unit * want)
+	else
+		e.hum:MoveTo(e.root.Position)
+		face(e, target)
+	end
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	slots[player] = nil
+end)
+
 local accumulator = 0
 RunService.Heartbeat:Connect(function(dt)
 	accumulator += dt
@@ -2253,6 +2353,7 @@ RunService.Heartbeat:Connect(function(dt)
 				e.returning = true
 			end
 			if e.returning then
+				releaseSlot(e)
 				e.hum:MoveTo(e.home)
 				if (e.root.Position - e.home).Magnitude < 15 then
 					e.returning = false
@@ -2260,9 +2361,12 @@ RunService.Heartbeat:Connect(function(dt)
 				end
 			else
 				local target = nearestTarget(e)
-				if target then
+				if target and trySlot(e, target.player) then
 					BEHAVIOR[e.cfg.attack](e, target, now)
+				elseif target then
+					waitTurn(e, target)
 				else
+					releaseSlot(e)
 					wander(e, now)
 				end
 			end

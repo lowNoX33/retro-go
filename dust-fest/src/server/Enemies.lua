@@ -1,4 +1,5 @@
 -- Enemy NPCs: spawning, looks, AI, attacks, bosses and rewards.
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
@@ -17,6 +18,19 @@ folder.Name = "Enemies"
 folder.Parent = workspace
 
 local active = {} -- [model] = enemy record
+
+-- Attack slots (see trySlot below).
+local slots = {} -- [player] = { [enemyRecord] = true }
+
+local function releaseSlot(e)
+	if e.slotFor then
+		local set = slots[e.slotFor]
+		if set then
+			set[e] = nil
+		end
+		e.slotFor = nil
+	end
+end
 
 ----------------------------------------------------------------------
 -- Safe zones: enemies ignore players in medic tents / the VIP lounge
@@ -241,7 +255,13 @@ local COLORS = {
 -- Spawning
 ----------------------------------------------------------------------
 local function spawnEnemy(enemyType, pos, group)
-	local cfg = Config.Enemies[enemyType]
+	-- Each enemy gets its own copy of its stats, tuned by its spawn group.
+	local cfg = table.clone(Config.Enemies[enemyType])
+	if group then
+		cfg.health = math.floor(cfg.health * (group.hp or 1))
+		cfg.damage = math.max(1, math.floor(cfg.damage * (group.dmg or 1) + 0.5))
+		cfg.aggro = group.aggro or cfg.aggro
+	end
 	local colors = COLORS[enemyType]()
 	local model, hum, root = Util.makeNPC({
 		name = enemyType,
@@ -304,6 +324,7 @@ function Enemies._onDeath(e)
 	end
 	e.dead = true
 	active[e.model] = nil
+	releaseSlot(e)
 
 	local t = os.clock()
 	local winners = {}
@@ -477,8 +498,9 @@ function BEHAVIOR.bongo(e, target, now)
 		for _, t in ipairs(Util.playersNear(e.root.Position, e.cfg.range)) do
 			if not Enemies.isSafe(t.root.Position) then
 				hurtPlayer(t, e.cfg.damage, nil, e)
-				Effects.stun(t.player, 1.2)
-				Remotes.Notify:FireClient(t.player, "Bongo'd! Stunned!", "bad")
+				if Effects.stun(t.player, 1.2) then
+					Remotes.Notify:FireClient(t.player, "Bongo'd! Stunned!", "bad")
+				end
 			end
 		end
 	end
@@ -489,7 +511,9 @@ function BEHAVIOR.box(e, target, now)
 	e.hum:MoveTo(target.root.Position)
 	if target.dist <= e.cfg.range and now - e.lastAttack >= e.cfg.cooldown and not Enemies.isSafe(target.root.Position) then
 		e.lastAttack = now
-		Effects.stun(target.player, 2.5)
+		if not Effects.stun(target.player, 2.5) then
+			return
+		end
 		Util.say(e.model, "*traps you in an invisible box*", 2.5)
 		Remotes.Notify:FireClient(target.player, "TRAPPED IN AN INVISIBLE BOX!", "bad")
 		local box = Instance.new("Model")
@@ -613,6 +637,61 @@ local function wander(e, now)
 	end
 end
 
+----------------------------------------------------------------------
+-- Attack slots: only a couple of enemies fight you at once. The rest
+-- circle at a distance until a slot opens (bosses don't need a slot).
+----------------------------------------------------------------------
+-- (slots + releaseSlot are declared near the top of the file)
+
+local function trySlot(e, player)
+	if e.cfg.boss then
+		return true
+	end
+	if e.slotFor == player then
+		return true
+	end
+	releaseSlot(e)
+	local set = slots[player]
+	if not set then
+		set = {}
+		slots[player] = set
+	end
+	local count = 0
+	for other in pairs(set) do
+		if other.dead or not other.model.Parent then
+			set[other] = nil
+		else
+			count += 1
+		end
+	end
+	if count < Config.MaxAttackersPerPlayer then
+		set[e] = true
+		e.slotFor = player
+		return true
+	end
+	return false
+end
+
+-- Wait your turn: hover in a ring around the target, facing them.
+local function waitTurn(e, target)
+	local offset = e.root.Position - target.root.Position
+	offset = Vector3.new(offset.X, 0, offset.Z)
+	if offset.Magnitude < 0.1 then
+		offset = Vector3.new(1, 0, 0)
+	end
+	local want = 14
+	if math.abs(offset.Magnitude - want) > 3 then
+		e.hum:MoveTo(target.root.Position + offset.Unit * want)
+	else
+		e.hum:MoveTo(e.root.Position)
+		face(e, target)
+	end
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	slots[player] = nil
+end)
+
 local accumulator = 0
 RunService.Heartbeat:Connect(function(dt)
 	accumulator += dt
@@ -628,6 +707,7 @@ RunService.Heartbeat:Connect(function(dt)
 				e.returning = true
 			end
 			if e.returning then
+				releaseSlot(e)
 				e.hum:MoveTo(e.home)
 				if (e.root.Position - e.home).Magnitude < 15 then
 					e.returning = false
@@ -635,9 +715,12 @@ RunService.Heartbeat:Connect(function(dt)
 				end
 			else
 				local target = nearestTarget(e)
-				if target then
+				if target and trySlot(e, target.player) then
 					BEHAVIOR[e.cfg.attack](e, target, now)
+				elseif target then
+					waitTurn(e, target)
 				else
+					releaseSlot(e)
 					wander(e, now)
 				end
 			end

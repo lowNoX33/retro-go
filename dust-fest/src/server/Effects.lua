@@ -77,10 +77,18 @@ function Effects.addPower(player, duration)
 	pushBuffs(player)
 end
 
+-- Returns false if the player just got un-stunned and is briefly immune
+-- (so a group of hippies can't chain-stun you to death).
 function Effects.stun(player, duration)
 	local s = Effects.get(player)
-	s.stunUntil = math.max(s.stunUntil, now() + duration)
+	local t = now()
+	if t < (s.stunImmuneUntil or 0) then
+		return false
+	end
+	s.stunUntil = math.max(s.stunUntil, t + duration)
+	s.stunImmuneUntil = s.stunUntil + Config.StunImmunity
 	pushBuffs(player)
+	return true
 end
 
 function Effects.isStunned(player)
