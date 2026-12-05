@@ -1,0 +1,90 @@
+# DUST FEST
+
+A festival brawler RPG for Roblox. It's the last night of the festival and
+**DJ COSMIC WOMBAT** goes on at midnight. Round up your crew, survive the
+weirdos, and hit the dance floor **right on time**.
+
+## The game
+
+- **Story:** find your boo (Jordan) in Camp Village, beat **Megaphone Guy** to free your
+  lost cousin (Lil Ricky), break through to the Main Stage, beat **The Effigy**, and reach
+  the dance floor.
+- **Festival clock:** every run starts at 6:00 PM. The show is at midnight (about 15 real minutes).
+  Your score depends on how close to midnight you reach the dance floor. Too early or too late costs points.
+- **Enemies:** Drum Circle Hippies (bongo stun waves), Rogue Ravers (fast), Menacing Mimes
+  (invisible-box trap), plus two bosses.
+- **Clingers:** people from high school chase you and latch on. Mash JUMP to shake them off.
+- **Crazy art bikes:** a fish, a cupcake, a disco duck and a flower bike. They ride loops and run you over.
+- **Tents:** Medic Tents heal you and are safe zones. The **Chill Tent** pulls you in, slows you
+  down, and makes the clock run 3x faster (a trap, or a way to burn time if you're early).
+- **EMS Eddie:** shows up when you're under 25% health, heals you, and wears a crazier outfit every visit.
+- **Power-ups:** Energy Drink (speed), Glow Stick Nunchucks (2x damage), Funnel Cake (heal),
+  Bass Cannon (blast everything nearby and shake off all clingers).
+- **Progression:** XP, levels, coins, saved progress, Best Score on the leaderboard.
+
+## How it makes money
+
+All optional, none of it pay-to-win:
+
+| Item | Type | What it does |
+|---|---|---|
+| Coin skins | coins | Panda Head DJ, Disco Cowboy, Trash Can Grump, Astronaut Raver |
+| Banana Suit Guy, Glitter Unicorn Bro | Game Pass (Robux) | Premium skins |
+| VIP Backstage Pass | Game Pass | VIP Lounge, gold [VIP] chat tag, +25% coins |
+| 2x XP | Game Pass | Double XP forever |
+| Revive | Developer Product | Get back up right where you went down |
+| Bag of Coins | Developer Product | +1000 coins |
+
+## Play it in Roblox Studio (first time)
+
+1. Install **Roblox Studio** (free) from https://create.roblox.com and log in.
+2. Download `DustFest.rbxlx` from this folder and double-click it (or in Studio, **File > Open from File**).
+3. Press **Play** (F5). The map builds itself when the game starts. Everything is made in code.
+4. Open **View > Output**. If you see red error lines, copy them and paste them to Claude to fix.
+
+While testing in Studio, anything that costs Robux unlocks for free so you can try it.
+(It only lasts for that test.)
+
+## Publish it
+
+1. **File > Publish to Roblox**, then give it a name, description and genre.
+2. **Turn on saving:** Home > **Game Settings > Security > Enable Studio Access to API Services**.
+   (Saving works in the live game automatically. This switch is just for testing saves in Studio.)
+3. Go to https://create.roblox.com > your experience > **Configure**: set it to **Public**, add an
+   icon and thumbnails, and set the maturity questionnaire (aim for an all-ages or 9+ rating).
+
+## Turn on the money (Game Passes and Developer Products)
+
+1. On https://create.roblox.com, open your experience > **Monetization > Passes**. Create:
+   `VIP Backstage Pass`, `2x XP`, `Banana Suit Guy`, `Glitter Unicorn Bro`. Put each on sale and set a price.
+2. **Monetization > Developer Products:** create `Revive` and `Bag of Coins`.
+3. Copy each item's numeric ID. In Studio, open **ReplicatedStorage > Shared > Config** and paste the IDs:
+   - `Config.GamePasses.VIP`, `Config.GamePasses.DoubleXP`
+   - `Config.DevProducts.Revive`, `Config.DevProducts.CoinPack`
+   - the `gamePass = 0` on the Banana and Glitter Unicorn lines in `Config.Skins`
+4. Publish again.
+
+Optional: paste music IDs from the Creator Store (Audio) into `Config.Music`.
+
+## Tweaking
+
+Almost everything lives in `src/shared/Config.lua`: prices, enemy health and damage, the clock speed,
+bike routes, tent spots, the headliner's name, and more.
+
+## For developers
+
+This is a [Rojo](https://rojo.space) project.
+
+```
+src/shared/   Config (shared settings)          -> ReplicatedStorage.Shared
+src/server/   all game logic                     -> ServerScriptService.Server
+src/client/   HUD, shop, bikes, show             -> StarterPlayerScripts.Client
+```
+
+- Rebuild the place file: `rojo build -o DustFest.rbxlx`
+- Live-sync into Studio: `rojo serve` plus the Rojo Studio plugin
+- Lint: `selene src` (uses `roblox_lite.yml`, a minimal list of Roblox globals)
+- Format: `stylua src`
+
+If you edit scripts inside Studio instead, those changes live in your Studio file, not in `src/`.
+Pick one place to edit.
