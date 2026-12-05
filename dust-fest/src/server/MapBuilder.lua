@@ -148,8 +148,8 @@ local function lamp(pos, color)
 	})
 	local light = Instance.new("PointLight")
 	light.Color = color
-	light.Range = 24
-	light.Brightness = 1.5
+	light.Range = 14
+	light.Brightness = 0.6
 	light.Parent = bulb
 end
 
@@ -219,8 +219,8 @@ local function buildParking()
 	spawn.Anchored = true
 	spawn.Neutral = true
 	spawn.Duration = 3
-	spawn.Color = Color3.fromRGB(255, 120, 200)
-	spawn.Material = Enum.Material.Neon
+	spawn.Color = Color3.fromRGB(230, 150, 190)
+	spawn.Material = Enum.Material.SmoothPlastic
 	spawn.Parent = map
 
 	for row = 0, 3 do
@@ -717,12 +717,12 @@ local function setupLighting()
 	atm.Haze = 1.8
 	atm.Parent = Lighting
 	local bloom = Instance.new("BloomEffect")
-	bloom.Intensity = 0.7
-	bloom.Size = 30
-	bloom.Threshold = 1.4
+	bloom.Intensity = 0.25
+	bloom.Size = 18
+	bloom.Threshold = 2.2
 	bloom.Parent = Lighting
 	local cc = Instance.new("ColorCorrectionEffect")
-	cc.Saturation = 0.15
+	cc.Saturation = 0
 	cc.Contrast = 0.05
 	cc.Parent = Lighting
 end

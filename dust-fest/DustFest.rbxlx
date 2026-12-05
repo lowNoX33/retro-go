@@ -2710,8 +2710,8 @@ local function lamp(pos, color)
 	})
 	local light = Instance.new("PointLight")
 	light.Color = color
-	light.Range = 24
-	light.Brightness = 1.5
+	light.Range = 14
+	light.Brightness = 0.6
 	light.Parent = bulb
 end
 
@@ -2781,8 +2781,8 @@ local function buildParking()
 	spawn.Anchored = true
 	spawn.Neutral = true
 	spawn.Duration = 3
-	spawn.Color = Color3.fromRGB(255, 120, 200)
-	spawn.Material = Enum.Material.Neon
+	spawn.Color = Color3.fromRGB(230, 150, 190)
+	spawn.Material = Enum.Material.SmoothPlastic
 	spawn.Parent = map
 
 	for row = 0, 3 do
@@ -3279,12 +3279,12 @@ local function setupLighting()
 	atm.Haze = 1.8
 	atm.Parent = Lighting
 	local bloom = Instance.new("BloomEffect")
-	bloom.Intensity = 0.7
-	bloom.Size = 30
-	bloom.Threshold = 1.4
+	bloom.Intensity = 0.25
+	bloom.Size = 18
+	bloom.Threshold = 2.2
 	bloom.Parent = Lighting
 	local cc = Instance.new("ColorCorrectionEffect")
-	cc.Saturation = 0.15
+	cc.Saturation = 0
 	cc.Contrast = 0.05
 	cc.Parent = Lighting
 end
@@ -5826,7 +5826,7 @@ end
 ----------------------------------------------------------------------
 local toastHolder = UI.new("Frame", {
 	Size = UDim2.new(0, 360, 0, 100),
-	Position = UDim2.new(0.5, -180, 0, 150),
+	Position = UDim2.new(0.5, -180, 0, 84),
 	BackgroundTransparency = 1,
 	Parent = gui,
 }, {
@@ -5875,47 +5875,81 @@ end
 R("Notify").OnClientEvent:Connect(toast)
 
 ----------------------------------------------------------------------
--- Top-left stats panel
+-- Stats panel: bottom-center, just above the tool hotbar
+-- (top-left is where Roblox's own menu and chat live)
 ----------------------------------------------------------------------
 local stats = UI.new("Frame", {
-	Size = UDim2.fromOffset(270, 118),
-	Position = UDim2.fromOffset(12, 12),
+	Size = UDim2.fromOffset(320, 86),
+	Position = UDim2.new(0.5, -160, 1, -158),
 	BackgroundColor3 = T.Panel,
-	BackgroundTransparency = 0.15,
+	BackgroundTransparency = 0.25,
 	Parent = gui,
-}, { UI.corner(12), UI.stroke(T.Pink, 2), UI.padding(10) })
+}, { UI.corner(10), UI.stroke(T.Pink, 1.5), UI.padding(6) })
 local levelLabel =
-	UI.label("LV 1", { Size = UDim2.new(0.5, 0, 0, 26), Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Parent = stats })
+	UI.label("LV 1", { Size = UDim2.new(0.5, 0, 0, 18), Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Parent = stats })
 local coinLabel = UI.label(
 	"0 coins",
-	{ Size = UDim2.new(0.5, 0, 0, 26), Position = UDim2.fromScale(0.5, 0), TextColor3 = T.Gold, TextXAlignment = Enum.TextXAlignment.Right, Parent = stats }
+	{ Size = UDim2.new(0.5, 0, 0, 18), Position = UDim2.fromScale(0.5, 0), TextColor3 = T.Gold, TextXAlignment = Enum.TextXAlignment.Right, Parent = stats }
 )
-local _, hpFill, hpText = UI.bar(T.Green, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 34), Parent = stats })
-local _, xpFill, xpText = UI.bar(T.Cyan, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 62), Parent = stats })
+local _, hpFill, hpText = UI.bar(T.Green, { Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 22), Parent = stats })
+local _, xpFill, xpText = UI.bar(T.Cyan, { Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 44), Parent = stats })
 local buffLabel = UI.label(
 	"",
-	{ Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 82), TextColor3 = T.Cyan, TextXAlignment = Enum.TextXAlignment.Left, Parent = stats }
+	{ Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 60), TextColor3 = T.Cyan, TextXAlignment = Enum.TextXAlignment.Left, Parent = stats }
 )
 
 ----------------------------------------------------------------------
--- Top-center clock + objective
+-- Objective: a small strip at the top-center
 ----------------------------------------------------------------------
-local clockPanel = UI.new("Frame", {
-	Size = UDim2.fromOffset(340, 92),
-	Position = UDim2.new(0.5, -170, 0, 8),
+local objectiveLabel = UI.label("", {
+	Size = UDim2.fromOffset(440, 26),
+	Position = UDim2.new(0.5, -220, 0, 6),
 	BackgroundColor3 = T.Panel,
-	BackgroundTransparency = 0.15,
+	BackgroundTransparency = 0.35,
+	TextColor3 = T.Gold,
+	Font = Enum.Font.GothamBold,
+	Parent = gui,
+}, nil)
+UI.corner(8).Parent = objectiveLabel
+UI.padding(4).Parent = objectiveLabel
+
+----------------------------------------------------------------------
+-- Festival clock: shows BIG in the middle when a run starts, then
+-- bounces down into the bottom-right corner as a small timer.
+----------------------------------------------------------------------
+local touchOnly = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local CLOCK_BIG = { size = UDim2.fromOffset(360, 100), pos = UDim2.new(0.5, -180, 0.3, 0) }
+local CLOCK_SMALL = {
+	size = UDim2.fromOffset(170, 56),
+	-- on phones, sit above the jump button
+	pos = touchOnly and UDim2.new(1, -182, 1, -240) or UDim2.new(1, -182, 1, -68),
+}
+local clockPanel = UI.new("Frame", {
+	Size = CLOCK_SMALL.size,
+	Position = CLOCK_SMALL.pos,
+	BackgroundColor3 = T.Panel,
+	BackgroundTransparency = 0.2,
 	Parent = gui,
 }, { UI.corner(12), UI.stroke(T.Cyan, 2), UI.padding(6) })
-local clockLabel = UI.label("6:00 PM", { Size = UDim2.new(1, 0, 0, 34), Font = Enum.Font.GothamBlack, Parent = clockPanel })
-local clockSub = UI.label("", { Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 34), TextColor3 = T.Dim, Parent = clockPanel })
-local objectiveLabel =
-	UI.label("", { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 56), TextColor3 = T.Gold, Font = Enum.Font.GothamBold, Parent = clockPanel })
+local clockLabel = UI.label("6:00 PM", { Size = UDim2.fromScale(1, 0.62), Font = Enum.Font.GothamBlack, Parent = clockPanel })
+local clockSub = UI.label("", { Size = UDim2.fromScale(1, 0.38), Position = UDim2.fromScale(0, 0.62), TextColor3 = T.Dim, Parent = clockPanel })
+local clockIsBig = false
+
+local function showClockBig(seconds)
+	clockIsBig = true
+	clockPanel.Size = CLOCK_BIG.size
+	clockPanel.Position = CLOCK_BIG.pos
+	task.delay(seconds or 2.5, function()
+		clockIsBig = false
+		local info = TweenInfo.new(0.9, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out)
+		TweenService:Create(clockPanel, info, { Size = CLOCK_SMALL.size, Position = CLOCK_SMALL.pos }):Play()
+	end)
+end
 
 -- Boss health bar
 local bossFrame = UI.new("Frame", {
 	Size = UDim2.fromOffset(420, 40),
-	Position = UDim2.new(0.5, -210, 0, 106),
+	Position = UDim2.new(0.5, -210, 0, 38),
 	BackgroundTransparency = 1,
 	Visible = false,
 	Parent = gui,
@@ -5935,7 +5969,7 @@ local vipButton =
 ----------------------------------------------------------------------
 local clingFrame = UI.new("Frame", {
 	Size = UDim2.fromOffset(340, 90),
-	Position = UDim2.new(0.5, -170, 1, -195),
+	Position = UDim2.new(0.5, -170, 0.62, 0),
 	BackgroundColor3 = Color3.fromRGB(120, 20, 50),
 	BackgroundTransparency = 0.1,
 	Visible = false,
@@ -6342,6 +6376,7 @@ end
 
 goButton.MouseButton1Click:Connect(function()
 	intro.Visible = false
+	showClockBig(2.5)
 	if not clock.started then
 		R("StartRun"):FireServer()
 	end
@@ -6377,13 +6412,14 @@ local keepButton = UI.button(
 local replayButton = UI.button("RUN IT BACK", T.Pink, { Size = UDim2.new(0.48, 0, 0, 56), Position = UDim2.new(0.52, 0, 1, -56), ZIndex = 8, Parent = results })
 -- After the show you can start a new run any time from under the clock.
 local newRunButton = UI.button("RUN IT BACK (new run)", T.Pink, {
-	Size = UDim2.fromOffset(240, 34),
-	Position = UDim2.new(0.5, -120, 0, 106),
+	Size = UDim2.fromOffset(240, 30),
+	Position = UDim2.new(0.5, -120, 0, 38),
 	Visible = false,
 	Parent = gui,
 })
 newRunButton.MouseButton1Click:Connect(function()
 	newRunButton.Visible = false
+	showClockBig(2.5)
 	R("Replay"):FireServer()
 end)
 
@@ -6392,6 +6428,7 @@ keepButton.MouseButton1Click:Connect(function()
 end)
 replayButton.MouseButton1Click:Connect(function()
 	results.Visible = false
+	showClockBig(2.5)
 	R("Replay"):FireServer()
 end)
 
@@ -6669,17 +6706,19 @@ RunService.RenderStepped:Connect(function(dt)
 		local toGo = Config.Clock.ShowMinutes - now
 		clockLabel.Text = fmtClock(now)
 		newRunButton.Visible = clock.finished and not results.Visible and not bossFrame.Visible
+		-- Long text while the clock is big, short text once it's in the corner.
 		if clock.finished then
-			clockSub.Text = "YOU'RE AT THE SHOW!"
+			clockSub.Text = "AT THE SHOW!"
 			clockSub.TextColor3 = T.Cyan
 		elseif clock.chill then
-			clockSub.Text = "TIME FLIES IN THE CHILL TENT (" .. Config.Clock.ChillTentMultiplier .. "x)"
+			clockSub.Text = clockIsBig and ("TIME FLIES IN THE CHILL TENT (" .. Config.Clock.ChillTentMultiplier .. "x)")
+				or ("TIME FLYING " .. Config.Clock.ChillTentMultiplier .. "x")
 			clockSub.TextColor3 = Color3.fromRGB(200, 170, 255)
 		elseif toGo > 0 then
-			clockSub.Text = "Show at 12:00 AM  |  " .. fmtDuration(toGo) .. " to go"
+			clockSub.Text = clockIsBig and ("Show at 12:00 AM  |  " .. fmtDuration(toGo) .. " to go") or (fmtDuration(toGo) .. " to show")
 			clockSub.TextColor3 = toGo < 30 and T.Gold or T.Dim
 		else
-			clockSub.Text = "THE SHOW STARTED " .. fmtDuration(-toGo) .. " AGO! HURRY!"
+			clockSub.Text = clockIsBig and ("THE SHOW STARTED " .. fmtDuration(-toGo) .. " AGO! HURRY!") or ("LATE " .. fmtDuration(-toGo) .. "!")
 			clockSub.TextColor3 = T.Red
 		end
 	else
@@ -6688,6 +6727,7 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 	local text, target = objective()
 	objectiveLabel.Text = text or ""
+	objectiveLabel.Visible = text ~= nil
 	if target and hrp then
 		waypoint.CFrame = CFrame.new(target)
 		local d = (hrp.Position - target).Magnitude
