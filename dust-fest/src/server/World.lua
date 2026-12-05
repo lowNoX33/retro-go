@@ -137,7 +137,7 @@ function World.start()
 							local push = cf.LookVector * 40 + away.Unit * 30 + Vector3.new(0, 45, 0)
 							hum:TakeDamage(Config.BikeHitDamage * Effects.damageTakenMult(player))
 							Remotes.Knockback:FireClient(player, push)
-							Remotes.Hurt:FireClient(player, Config.BikeHitDamage)
+							Remotes.Hurt:FireClient(player, Config.BikeHitDamage, Config.Bikes[i].rider .. "'s art bike", nil)
 							PlayerData.notify(
 								player,
 								Config.Bikes[i].rider .. ": " .. Util.pick({ "WATCH IT!!", "BIKE LANE, BUDDY!!", "BEEP BEEP!!", "SORRY NOT SORRY!!" }),

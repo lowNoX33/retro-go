@@ -38,13 +38,13 @@ function Enemies.isSafe(pos)
 	return false
 end
 
-local function hurtPlayer(target, amount, knock)
+local function hurtPlayer(target, amount, knock, source)
 	if Enemies.isSafe(target.root.Position) then
 		return
 	end
 	amount *= Effects.damageTakenMult(target.player)
 	target.hum:TakeDamage(amount)
-	Remotes.Hurt:FireClient(target.player, amount)
+	Remotes.Hurt:FireClient(target.player, amount, source and source.cfg.display, source and source.model)
 	if knock then
 		Remotes.Knockback:FireClient(target.player, knock)
 	end
@@ -425,7 +425,7 @@ local function meleeTick(e, target, now)
 		local dir = (target.root.Position - e.root.Position)
 		dir = Vector3.new(dir.X, 0, dir.Z)
 		local knock = dir.Magnitude > 0.1 and dir.Unit * 30 + Vector3.new(0, 20, 0) or nil
-		hurtPlayer(target, e.cfg.damage, knock)
+		hurtPlayer(target, e.cfg.damage, knock, e)
 		Util.sound(e.root, "rbxasset://sounds/swordslash.wav", 0.5)
 		maybeSay(e, 0.15)
 	end
@@ -450,10 +450,10 @@ function BEHAVIOR.bongo(e, target, now)
 		e.lastAttack = now
 		Util.ring(e.root.Position - Vector3.new(0, 2.5, 0), Color3.fromRGB(255, 170, 60), e.cfg.range * 2, 0.6)
 		Util.sound(e.root, "rbxasset://sounds/electronicpingshort.wav", 0.6)
-		maybeSay(e, 0.5)
+		maybeSay(e, 0.2)
 		for _, t in ipairs(Util.playersNear(e.root.Position, e.cfg.range)) do
 			if not Enemies.isSafe(t.root.Position) then
-				hurtPlayer(t, e.cfg.damage)
+				hurtPlayer(t, e.cfg.damage, nil, e)
 				Effects.stun(t.player, 1.2)
 				Remotes.Notify:FireClient(t.player, "Bongo'd! Stunned!", "bad")
 			end
@@ -495,7 +495,7 @@ function BEHAVIOR.box(e, target, now)
 		Debris:AddItem(box, 2.5)
 	elseif target.dist <= 5 and now - e.lastSpecial >= 1.4 then
 		e.lastSpecial = now
-		hurtPlayer(target, e.cfg.damage)
+		hurtPlayer(target, e.cfg.damage, nil, e)
 	end
 end
 
@@ -525,7 +525,7 @@ function BEHAVIOR.megaphone(e, target, now)
 				local dir = t.root.Position - e.root.Position
 				dir = Vector3.new(dir.X, 0, dir.Z)
 				local knock = (dir.Magnitude > 0.1 and dir.Unit or Vector3.new(0, 0, 1)) * 70 + Vector3.new(0, 35, 0)
-				hurtPlayer(t, 12, knock)
+				hurtPlayer(t, 12, knock, e)
 			end
 		end)
 	end
@@ -570,7 +570,7 @@ function BEHAVIOR.effigy(e, target, now)
 				boom.DestroyJointRadiusPercent = 0
 				boom.Parent = workspace
 				for _, hit in ipairs(Util.playersNear(spot, 8)) do
-					hurtPlayer(hit, 20, Vector3.new(0, 45, 0))
+					hurtPlayer(hit, 20, Vector3.new(0, 45, 0), e)
 				end
 			end)
 		end

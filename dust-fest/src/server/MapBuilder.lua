@@ -59,9 +59,9 @@ end
 
 local function billboard(part, text, color, offset)
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(260, 50)
+	bb.Size = UDim2.new(18, 0, 3.2, 0) -- studs, so it shrinks with distance
 	bb.StudsOffset = offset or Vector3.new(0, 8, 0)
-	bb.MaxDistance = 250
+	bb.MaxDistance = 160
 	bb.LightInfluence = 0
 	bb.AlwaysOnTop = false
 	local label = Instance.new("TextLabel")

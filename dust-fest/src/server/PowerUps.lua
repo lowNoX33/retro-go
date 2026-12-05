@@ -115,9 +115,9 @@ local function makeSpot(kind, pos)
 	light.Brightness = 2
 	light.Parent = hitbox
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(160, 30)
+	bb.Size = UDim2.new(6, 0, 1.1, 0) -- studs
 	bb.StudsOffset = Vector3.new(0, 2.6, 0)
-	bb.MaxDistance = 60
+	bb.MaxDistance = 45
 	bb.LightInfluence = 0
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)

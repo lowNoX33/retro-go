@@ -81,8 +81,8 @@ end
 -- Toasts
 ----------------------------------------------------------------------
 local toastHolder = UI.new("Frame", {
-	Size = UDim2.new(0, 460, 0, 260),
-	Position = UDim2.new(0.5, -230, 0, 150),
+	Size = UDim2.new(0, 360, 0, 100),
+	Position = UDim2.new(0.5, -180, 0, 150),
 	BackgroundTransparency = 1,
 	Parent = gui,
 }, {
@@ -101,17 +101,18 @@ local TOAST_COLORS = {
 
 local function toast(text, kind)
 	local frame = UI.label(text, {
-		Size = UDim2.new(1, 0, 0, 36),
-		BackgroundTransparency = 0.1,
+		Size = UDim2.new(1, 0, 0, 26),
+		BackgroundTransparency = 0.25,
 		BackgroundColor3 = TOAST_COLORS[kind] or T.Panel2,
-		TextSize = 20,
+		TextSize = 15,
 		TextScaled = false,
 		TextWrapped = true,
 		Font = Enum.Font.GothamBold,
 		Parent = toastHolder,
 	})
 	UI.corner(10).Parent = frame
-	if #toastHolder:GetChildren() > 6 then
+	-- Only keep the 3 newest messages on screen.
+	if #toastHolder:GetChildren() > 4 then
 		for _, c in ipairs(toastHolder:GetChildren()) do
 			if c:IsA("TextLabel") then
 				c:Destroy()
@@ -119,7 +120,7 @@ local function toast(text, kind)
 			end
 		end
 	end
-	task.delay(3.5, function()
+	task.delay(2.5, function()
 		if frame.Parent then
 			tween(frame, 0.4, { BackgroundTransparency = 1, TextTransparency = 1 })
 			Debris:AddItem(frame, 0.45)
@@ -189,8 +190,8 @@ local vipButton =
 -- Clinger meter
 ----------------------------------------------------------------------
 local clingFrame = UI.new("Frame", {
-	Size = UDim2.fromOffset(420, 96),
-	Position = UDim2.new(0.5, -210, 1, -210),
+	Size = UDim2.fromOffset(340, 90),
+	Position = UDim2.new(0.5, -170, 1, -195),
 	BackgroundColor3 = Color3.fromRGB(120, 20, 50),
 	BackgroundTransparency = 0.1,
 	Visible = false,
@@ -248,12 +249,40 @@ local flash = UI.new("Frame", {
 	ZIndex = 0,
 	Parent = gui,
 })
-R("Hurt").OnClientEvent:Connect(function()
-	flash.BackgroundTransparency = 0.6
-	tween(flash, 0.35, { BackgroundTransparency = 1 })
+local damageNumber -- defined below
+R("Hurt").OnClientEvent:Connect(function(amount, attackerName, attackerModel)
+	flash.BackgroundTransparency = 0.8
+	tween(flash, 0.3, { BackgroundTransparency = 1 })
+	-- "-7 Rogue Raver" pops over your head...
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if hrp then
+		local text = "-" .. math.floor((amount or 0) + 0.5) .. (attackerName and ("  " .. attackerName) or "")
+		damageNumber(hrp.Position + Vector3.new(0, 3.5, 0), text, "ouch")
+	end
+	-- ...and whoever hit you flashes red, even through walls.
+	if attackerModel and attackerModel.Parent then
+		local hl = attackerModel:FindFirstChild("HitByHighlight")
+		if not hl then
+			hl = Instance.new("Highlight")
+			hl.Name = "HitByHighlight"
+			hl.FillColor = Color3.fromRGB(255, 40, 40)
+			hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+			hl.FillTransparency = 0.4
+			hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+			hl.Parent = attackerModel
+		end
+		hl.Enabled = true
+		local token = (hl:GetAttribute("T") or 0) + 1
+		hl:SetAttribute("T", token)
+		task.delay(0.6, function()
+			if hl.Parent and hl:GetAttribute("T") == token then
+				hl.Enabled = false
+			end
+		end)
+	end
 end)
 
-R("DamageNumber").OnClientEvent:Connect(function(pos, text, kind)
+function damageNumber(pos, text, kind)
 	local anchor = Instance.new("Part")
 	anchor.Anchored = true
 	anchor.CanCollide = false
@@ -263,18 +292,22 @@ R("DamageNumber").OnClientEvent:Connect(function(pos, text, kind)
 	anchor.Size = Vector3.new(0.2, 0.2, 0.2)
 	anchor.CFrame = CFrame.new(pos + Vector3.new(math.random(-10, 10) / 10, 0, math.random(-10, 10) / 10))
 	anchor.Parent = workspace
-	local bb = UI.new("BillboardGui", { Size = UDim2.fromOffset(140, 40), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 120, Parent = anchor })
+	local bb = UI.new(
+		"BillboardGui",
+		{ Size = UDim2.fromOffset(kind == "ouch" and 170 or 100, 26), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 120, Parent = anchor }
+	)
 	local label = UI.label(text, {
 		Size = UDim2.fromScale(1, 1),
 		Font = Enum.Font.GothamBlack,
-		TextColor3 = kind == "coins" and T.Gold or Color3.fromRGB(255, 255, 255),
+		TextColor3 = kind == "coins" and T.Gold or (kind == "ouch" and Color3.fromRGB(255, 90, 90) or Color3.fromRGB(255, 255, 255)),
 		TextStrokeTransparency = 0,
 		Parent = bb,
 	})
 	tween(anchor, 0.8, { CFrame = anchor.CFrame + Vector3.new(0, 4, 0) })
 	tween(label, 0.8, { TextTransparency = 1, TextStrokeTransparency = 1 }, Enum.EasingStyle.Quint)
 	Debris:AddItem(anchor, 0.9)
-end)
+end
+R("DamageNumber").OnClientEvent:Connect(damageNumber)
 
 R("Knockback").OnClientEvent:Connect(function(velocity)
 	local char = player.Character

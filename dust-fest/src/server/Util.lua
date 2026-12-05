@@ -246,9 +246,11 @@ function Util.say(model, text, duration)
 	if not bb then
 		bb = Instance.new("BillboardGui")
 		bb.Name = "Speech"
-		bb.Size = UDim2.fromOffset(240, 64)
+		-- Sized in studs (not pixels) so bubbles shrink with distance instead of covering the screen.
+		local k = head.Size.Y / 1.2
+		bb.Size = UDim2.new(6.5 * k, 0, 1.7 * k, 0)
 		bb.StudsOffsetWorldSpace = Vector3.new(0, 3.2 * (head.Size.Y / 1.2), 0)
-		bb.MaxDistance = 90
+		bb.MaxDistance = 45 * math.max(1, head.Size.Y / 1.2)
 		bb.LightInfluence = 0
 		local label = Instance.new("TextLabel")
 		label.Name = "Text"

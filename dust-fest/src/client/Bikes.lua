@@ -141,9 +141,9 @@ local function buildBike(bike)
 	light.Parent = glow
 
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(200, 50)
+	bb.Size = UDim2.new(7, 0, 1.8, 0) -- studs
 	bb.StudsOffset = Vector3.new(0, 3.5, 0)
-	bb.MaxDistance = 90
+	bb.MaxDistance = 70
 	bb.LightInfluence = 0
 	local label = Instance.new("TextLabel")
 	label.Name = "Yell"
