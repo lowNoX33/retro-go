@@ -1,13 +1,20 @@
 <roblox version="4">
-  <Item class="ReplicatedStorage" referent="0">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <bool name="GlobalShadows">true</bool>
+      <token name="Technology">4</token>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="1">
     <Properties>
       <string name="Name">ReplicatedStorage</string>
     </Properties>
-    <Item class="Folder" referent="1">
+    <Item class="Folder" referent="2">
       <Properties>
         <string name="Name">Shared</string>
       </Properties>
-      <Item class="ModuleScript" referent="2">
+      <Item class="ModuleScript" referent="3">
         <Properties>
           <string name="Name">Config</string>
           <string name="Source"><![CDATA[-- DUST FEST: game settings.
@@ -215,6 +222,14 @@ Config.EnemySpawns = {
 
 -- Only this many enemies can attack you at once; the rest hang back
 -- and wait their turn (no more getting mobbed).
+-- How hard hits push you. Regular hits are just a shove (no falling down).
+Config.Knockback = {
+	hit = 14, -- regular enemy hits (sideways shove)
+	bossShove = 35, -- Megaphone Guy's scream
+	slamPop = 20, -- The Effigy's ground slam (small hop)
+	bikeKnocksDown = true, -- getting run over by an art bike knocks you down briefly
+}
+
 Config.MaxAttackersPerPlayer = 2
 -- After being stunned, you can't be stunned again for this long.
 Config.StunImmunity = 2
@@ -388,11 +403,11 @@ return Config
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="3">
+  <Item class="ServerScriptService" referent="4">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Script" referent="4">
+    <Item class="Script" referent="5">
       <Properties>
         <string name="Name">Server</string>
         <token name="RunContext">0</token>
@@ -541,7 +556,7 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 ]]></string>
       </Properties>
-      <Item class="ModuleScript" referent="5">
+      <Item class="ModuleScript" referent="6">
         <Properties>
           <string name="Name">Clingers</string>
           <string name="Source"><![CDATA[-- Clingers: people from high school who spot you, chase you down, latch on
@@ -898,7 +913,7 @@ return Clingers
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="6">
+      <Item class="ModuleScript" referent="7">
         <Properties>
           <string name="Name">Combat</string>
           <string name="Source"><![CDATA[-- The player's weapons: a foam Pool Noodle for everyone, and the LED Flow
@@ -1123,7 +1138,7 @@ return Combat
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="7">
+      <Item class="ModuleScript" referent="8">
         <Properties>
           <string name="Name">Companions</string>
           <string name="Source"><![CDATA[-- Your crew: your boo (Jordan) and your lost cousin (Lil Ricky).
@@ -1399,7 +1414,7 @@ return Companions
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="8">
+      <Item class="ModuleScript" referent="9">
         <Properties>
           <string name="Name">EMS</string>
           <string name="Source"><![CDATA[-- EMS Eddie: runs over when you're low on health, patches you up,
@@ -1618,7 +1633,7 @@ return EMS
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="9">
+      <Item class="ModuleScript" referent="10">
         <Properties>
           <string name="Name">Effects</string>
           <string name="Source"><![CDATA[-- Temporary player effects: power-up buffs, stuns, clinger slowdown, and
@@ -1784,7 +1799,7 @@ return Effects
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="10">
+      <Item class="ModuleScript" referent="11">
         <Properties>
           <string name="Name">Enemies</string>
           <string name="Source"><![CDATA[-- Enemy NPCs: spawning, looks, AI, attacks, bosses and rewards.
@@ -2346,7 +2361,7 @@ local function meleeTick(e, target, now)
 		e.lastAttack = now
 		local dir = (target.root.Position - e.root.Position)
 		dir = Vector3.new(dir.X, 0, dir.Z)
-		local knock = dir.Magnitude > 0.1 and dir.Unit * 30 + Vector3.new(0, 20, 0) or nil
+		local knock = dir.Magnitude > 0.1 and dir.Unit * Config.Knockback.hit or nil
 		hurtPlayer(target, e.cfg.damage, knock, e)
 		Util.sound(e.root, "rbxasset://sounds/swordslash.wav", 0.5)
 		maybeSay(e, 0.15)
@@ -2449,7 +2464,7 @@ function BEHAVIOR.megaphone(e, target, now)
 			for _, t in ipairs(Util.playersNear(e.root.Position, 30)) do
 				local dir = t.root.Position - e.root.Position
 				dir = Vector3.new(dir.X, 0, dir.Z)
-				local knock = (dir.Magnitude > 0.1 and dir.Unit or Vector3.new(0, 0, 1)) * 70 + Vector3.new(0, 35, 0)
+				local knock = (dir.Magnitude > 0.1 and dir.Unit or Vector3.new(0, 0, 1)) * Config.Knockback.bossShove
 				hurtPlayer(t, 12, knock, e)
 			end
 		end)
@@ -2495,7 +2510,7 @@ function BEHAVIOR.effigy(e, target, now)
 				boom.DestroyJointRadiusPercent = 0
 				boom.Parent = workspace
 				for _, hit in ipairs(Util.playersNear(spot, 8)) do
-					hurtPlayer(hit, 20, Vector3.new(0, 45, 0), e)
+					hurtPlayer(hit, 20, Vector3.new(0, Config.Knockback.slamPop, 0), e)
 				end
 			end)
 		end
@@ -2624,7 +2639,7 @@ return Enemies
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="11">
+      <Item class="ModuleScript" referent="12">
         <Properties>
           <string name="Name">Festival</string>
           <string name="Source"><![CDATA[-- The run: festival clock, checkpoints, deaths/revives, and the big finish
@@ -2896,7 +2911,7 @@ return Festival
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="12">
+      <Item class="ModuleScript" referent="13">
         <Properties>
           <string name="Name">MapBuilder</string>
           <string name="Source"><![CDATA[-- Builds the whole festival out of parts when the server starts.
@@ -3049,8 +3064,9 @@ local function lamp(pos, color)
 	})
 	local light = Instance.new("PointLight")
 	light.Color = color
-	light.Range = 14
-	light.Brightness = 0.6
+	light.Range = 16
+	light.Brightness = 0.9
+	light.Shadows = false
 	light.Parent = bulb
 end
 
@@ -3059,7 +3075,7 @@ local function tubeMan(pos, color)
 	cyl({ Color = Color3.fromRGB(40, 40, 40) }, 2, 4, base * CFrame.new(0, 1, 0))
 	for i = 0, 5 do
 		cyl(
-			{ Color = color, Material = Enum.Material.SmoothPlastic },
+			{ Color = color, Material = Enum.Material.Fabric },
 			3,
 			2.6 - i * 0.12,
 			base * CFrame.new(math.sin(i) * 0.4, 3.5 + i * 3, 0) * CFrame.Angles(0, 0, math.sin(i * 1.3) * 0.15)
@@ -3074,16 +3090,29 @@ end
 ----------------------------------------------------------------------
 -- Zones
 ----------------------------------------------------------------------
+-- The ground is real Roblox terrain (textured sand that blends smoothly),
+-- not a flat plastic slab.
 local function buildGround()
-	P({ Name = "Playa", Size = Vector3.new(660, 4, 1020), CFrame = CFrame.new(0, -2, -380), Color = SAND, Material = Enum.Material.Sand })
-	P({
-		Name = "Path",
-		Size = Vector3.new(26, 0.2, 720),
-		CFrame = CFrame.new(0, 0.1, -270),
-		Color = Color3.fromRGB(196, 165, 120),
-		Material = Enum.Material.Ground,
-		CanCollide = false,
-	})
+	local terrain = workspace.Terrain
+	terrain:SetMaterialColor(Enum.Material.Sand, SAND)
+	terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(176, 140, 100))
+	terrain:SetMaterialColor(Enum.Material.Sandstone, Color3.fromRGB(205, 150, 105))
+	terrain:FillBlock(CFrame.new(0, -6, -380), Vector3.new(680, 12, 1040), Enum.Material.Sand)
+	-- Packed-dirt main path, worn into the sand.
+	terrain:FillBlock(CFrame.new(0, -2, -270), Vector3.new(24, 4, 720), Enum.Material.Ground)
+	-- Patches of cracked playa and footpath scuffs so the ground isn't one flat color.
+	for _ = 1, 70 do
+		local x = rng:NextNumber(-300, 300)
+		local z = rng:NextNumber(-860, 100)
+		if math.abs(x) > 18 then
+			local w = rng:NextNumber(10, 30)
+			terrain:FillBlock(
+				CFrame.new(x, -2, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0),
+				Vector3.new(w, 4, w * rng:NextNumber(0.4, 1)),
+				rng:NextNumber() < 0.5 and Enum.Material.Sandstone or Enum.Material.Ground
+			)
+		end
+	end
 	for i = 0, 40 do
 		local z = 80 - i * 17.5
 		if z > -620 then
@@ -3107,7 +3136,7 @@ local function buildGround()
 		local z = rng:NextNumber(-880, 120)
 		if math.abs(x) > 200 then
 			local s = rng:NextNumber(30, 80)
-			P({ Shape = Enum.PartType.Ball, Size = Vector3.new(s, s, s), CFrame = CFrame.new(x, -s * 0.3, z), Color = SAND, Material = Enum.Material.Sand })
+			workspace.Terrain:FillBall(Vector3.new(x, -s * 0.3, z), s / 2, Enum.Material.Sand)
 		end
 	end
 end
@@ -3603,12 +3632,16 @@ local function mainStage()
 end
 
 local function setupLighting()
-	Lighting.ClockTime = 18.7
-	Lighting.Brightness = 2
-	Lighting.Ambient = Color3.fromRGB(70, 55, 60)
-	Lighting.OutdoorAmbient = Color3.fromRGB(150, 115, 110)
-	Lighting.EnvironmentDiffuseScale = 0.5
-	Lighting.EnvironmentSpecularScale = 0.5
+	-- Golden hour sunset: long shadows, warm light, neon starting to pop.
+	Lighting.ClockTime = 18.2
+	Lighting.GeographicLatitude = 35
+	Lighting.Brightness = 2.6
+	Lighting.Ambient = Color3.fromRGB(60, 45, 70)
+	Lighting.OutdoorAmbient = Color3.fromRGB(140, 105, 120)
+	Lighting.ColorShift_Top = Color3.fromRGB(255, 170, 110)
+	Lighting.ShadowSoftness = 0.25
+	Lighting.EnvironmentDiffuseScale = 1
+	Lighting.EnvironmentSpecularScale = 1
 	local atm = Instance.new("Atmosphere")
 	atm.Density = 0.32
 	atm.Offset = 0.1
@@ -3623,9 +3656,20 @@ local function setupLighting()
 	bloom.Threshold = 2.2
 	bloom.Parent = Lighting
 	local cc = Instance.new("ColorCorrectionEffect")
-	cc.Saturation = 0
-	cc.Contrast = 0.05
+	cc.Saturation = 0.15
+	cc.Contrast = 0.12
+	cc.TintColor = Color3.fromRGB(255, 244, 235)
 	cc.Parent = Lighting
+	local rays = Instance.new("SunRaysEffect")
+	rays.Intensity = 0.06
+	rays.Spread = 0.6
+	rays.Parent = Lighting
+	local dof = Instance.new("DepthOfFieldEffect")
+	dof.FarIntensity = 0.15
+	dof.FocusDistance = 60
+	dof.InFocusRadius = 80
+	dof.NearIntensity = 0
+	dof.Parent = Lighting
 end
 
 ----------------------------------------------------------------------
@@ -3745,7 +3789,7 @@ return MapBuilder
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="13">
+      <Item class="ModuleScript" referent="14">
         <Properties>
           <string name="Name">Market</string>
           <string name="Source"><![CDATA[-- THE MARKET: Good Vibes Only (hippie/spiritual), Kandi Kid Corner (scene kids),
@@ -4337,7 +4381,7 @@ return Market
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="14">
+      <Item class="ModuleScript" referent="15">
         <Properties>
           <string name="Name">PlayerData</string>
           <string name="Source"><![CDATA[-- Saves and loads player progress (level, XP, coins, skins, story progress)
@@ -4692,7 +4736,7 @@ return PlayerData
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="15">
+      <Item class="ModuleScript" referent="16">
         <Properties>
           <string name="Name">PowerUps</string>
           <string name="Source"><![CDATA[-- Power-up pickups scattered around the festival.
@@ -4870,7 +4914,7 @@ return PowerUps
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="16">
+      <Item class="ModuleScript" referent="17">
         <Properties>
           <string name="Name">Remotes</string>
           <string name="Source"><![CDATA[-- Creates every RemoteEvent / RemoteFunction the client and server talk through.
@@ -4918,7 +4962,7 @@ return Remotes
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="17">
+      <Item class="ModuleScript" referent="18">
         <Properties>
           <string name="Name">Shop</string>
           <string name="Source"><![CDATA[-- The shop: coin skins, Robux skins (game passes), VIP, 2x XP, revives, coin packs.
@@ -5173,7 +5217,7 @@ return Shop
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="18">
+      <Item class="ModuleScript" referent="19">
         <Properties>
           <string name="Name">Skins</string>
           <string name="Source"><![CDATA[-- Costume skins, built from parts and welded onto the player's avatar.
@@ -5533,7 +5577,7 @@ return Skins
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="19">
+      <Item class="ModuleScript" referent="20">
         <Properties>
           <string name="Name">Util</string>
           <string name="Source"><![CDATA[-- Small helpers shared by the server modules: parts, welds, NPC rigs,
@@ -5908,7 +5952,7 @@ return Util
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="20">
+      <Item class="ModuleScript" referent="21">
         <Properties>
           <string name="Name">World</string>
           <string name="Source"><![CDATA[-- Living world stuff: Medic Tents, the Chill Tent, crazy art bikes,
@@ -6047,9 +6091,9 @@ function World.start()
 							if away.Magnitude < 0.1 then
 								away = cf.RightVector
 							end
-							local push = cf.LookVector * 40 + away.Unit * 30 + Vector3.new(0, 45, 0)
+							local push = cf.LookVector * 25 + away.Unit * 20 + Vector3.new(0, 20, 0)
 							hum:TakeDamage(Config.BikeHitDamage * Effects.damageTakenMult(player))
-							Remotes.Knockback:FireClient(player, push)
+							Remotes.Knockback:FireClient(player, push, Config.Knockback.bikeKnocksDown)
 							local noise = Util.hitSound("Bike", hrp)
 							Remotes.Hurt:FireClient(player, Config.BikeHitDamage, Config.Bikes[i].rider .. ": " .. (noise or "BEEP BEEP!"), nil)
 							PlayerData.notify(
@@ -6076,21 +6120,21 @@ return World
       </Item>
     </Item>
   </Item>
-  <Item class="SoundService" referent="21">
+  <Item class="SoundService" referent="22">
     <Properties>
       <string name="Name">SoundService</string>
       <bool name="RespectFilteringEnabled">true</bool>
     </Properties>
   </Item>
-  <Item class="StarterPlayer" referent="22">
+  <Item class="StarterPlayer" referent="23">
     <Properties>
       <string name="Name">StarterPlayer</string>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="23">
+    <Item class="StarterPlayerScripts" referent="24">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="24">
+      <Item class="LocalScript" referent="25">
         <Properties>
           <string name="Name">Client</string>
           <string name="Source"><![CDATA[-- DUST FEST client: HUD, festival clock, objectives, shop, clingers,
@@ -6439,18 +6483,22 @@ function damageNumber(pos, text, kind)
 end
 R("DamageNumber").OnClientEvent:Connect(damageNumber)
 
-R("Knockback").OnClientEvent:Connect(function(velocity)
+-- Getting hit gives you a small shove. Only big hits (like getting run
+-- over by an art bike) knock you down, and only for a moment.
+R("Knockback").OnClientEvent:Connect(function(velocity, knockDown)
 	local char = player.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if hrp and hum and hum.Health > 0 then
-		hum:ChangeState(Enum.HumanoidStateType.FallingDown)
-		hrp.AssemblyLinearVelocity = velocity
-		task.delay(0.7, function()
-			if hum.Parent and hum.Health > 0 then
-				hum:ChangeState(Enum.HumanoidStateType.GettingUp)
-			end
-		end)
+		if knockDown then
+			hum:ChangeState(Enum.HumanoidStateType.FallingDown)
+			task.delay(0.35, function()
+				if hum.Parent and hum.Health > 0 then
+					hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+				end
+			end)
+		end
+		hrp.AssemblyLinearVelocity = hrp.AssemblyLinearVelocity + velocity
 	end
 end)
 
@@ -7207,7 +7255,7 @@ task.spawn(function()
 end)
 ]]></string>
         </Properties>
-        <Item class="ModuleScript" referent="25">
+        <Item class="ModuleScript" referent="26">
           <Properties>
             <string name="Name">Bikes</string>
             <string name="Source"><![CDATA[-- Draws the crazy art bikes. Their position comes from a shared formula
@@ -7407,7 +7455,7 @@ return Bikes
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="26">
+        <Item class="ModuleScript" referent="27">
           <Properties>
             <string name="Name">MarketUI</string>
             <string name="Source"><![CDATA[-- Market windows (stalls + Mr. Bartholomew's fortunes) and the item bar.
@@ -7760,7 +7808,7 @@ return MarketUI
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="27">
+        <Item class="ModuleScript" referent="28">
           <Properties>
             <string name="Name">UI</string>
             <string name="Source"><![CDATA[-- Tiny helpers for building GUI in code.
@@ -7875,11 +7923,18 @@ return UI
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="28">
+  <Item class="Workspace" referent="29">
     <Properties>
       <string name="Name">Workspace</string>
       <bool name="FilteringEnabled">true</bool>
       <bool name="NeedsPivotMigration">false</bool>
     </Properties>
+    <Item class="Terrain" referent="30">
+      <Properties>
+        <string name="Name">Terrain</string>
+        <bool name="Decoration">true</bool>
+        <float name="WaterWaveSize">0</float>
+      </Properties>
+    </Item>
   </Item>
 </roblox>

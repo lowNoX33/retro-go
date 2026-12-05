@@ -134,9 +134,9 @@ function World.start()
 							if away.Magnitude < 0.1 then
 								away = cf.RightVector
 							end
-							local push = cf.LookVector * 40 + away.Unit * 30 + Vector3.new(0, 45, 0)
+							local push = cf.LookVector * 25 + away.Unit * 20 + Vector3.new(0, 20, 0)
 							hum:TakeDamage(Config.BikeHitDamage * Effects.damageTakenMult(player))
-							Remotes.Knockback:FireClient(player, push)
+							Remotes.Knockback:FireClient(player, push, Config.Knockback.bikeKnocksDown)
 							local noise = Util.hitSound("Bike", hrp)
 							Remotes.Hurt:FireClient(player, Config.BikeHitDamage, Config.Bikes[i].rider .. ": " .. (noise or "BEEP BEEP!"), nil)
 							PlayerData.notify(

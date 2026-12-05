@@ -557,7 +557,7 @@ local function meleeTick(e, target, now)
 		e.lastAttack = now
 		local dir = (target.root.Position - e.root.Position)
 		dir = Vector3.new(dir.X, 0, dir.Z)
-		local knock = dir.Magnitude > 0.1 and dir.Unit * 30 + Vector3.new(0, 20, 0) or nil
+		local knock = dir.Magnitude > 0.1 and dir.Unit * Config.Knockback.hit or nil
 		hurtPlayer(target, e.cfg.damage, knock, e)
 		Util.sound(e.root, "rbxasset://sounds/swordslash.wav", 0.5)
 		maybeSay(e, 0.15)
@@ -660,7 +660,7 @@ function BEHAVIOR.megaphone(e, target, now)
 			for _, t in ipairs(Util.playersNear(e.root.Position, 30)) do
 				local dir = t.root.Position - e.root.Position
 				dir = Vector3.new(dir.X, 0, dir.Z)
-				local knock = (dir.Magnitude > 0.1 and dir.Unit or Vector3.new(0, 0, 1)) * 70 + Vector3.new(0, 35, 0)
+				local knock = (dir.Magnitude > 0.1 and dir.Unit or Vector3.new(0, 0, 1)) * Config.Knockback.bossShove
 				hurtPlayer(t, 12, knock, e)
 			end
 		end)
@@ -706,7 +706,7 @@ function BEHAVIOR.effigy(e, target, now)
 				boom.DestroyJointRadiusPercent = 0
 				boom.Parent = workspace
 				for _, hit in ipairs(Util.playersNear(spot, 8)) do
-					hurtPlayer(hit, 20, Vector3.new(0, 45, 0), e)
+					hurtPlayer(hit, 20, Vector3.new(0, Config.Knockback.slamPop, 0), e)
 				end
 			end)
 		end

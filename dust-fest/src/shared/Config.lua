@@ -203,6 +203,14 @@ Config.EnemySpawns = {
 
 -- Only this many enemies can attack you at once; the rest hang back
 -- and wait their turn (no more getting mobbed).
+-- How hard hits push you. Regular hits are just a shove (no falling down).
+Config.Knockback = {
+	hit = 14, -- regular enemy hits (sideways shove)
+	bossShove = 35, -- Megaphone Guy's scream
+	slamPop = 20, -- The Effigy's ground slam (small hop)
+	bikeKnocksDown = true, -- getting run over by an art bike knocks you down briefly
+}
+
 Config.MaxAttackersPerPlayer = 2
 -- After being stunned, you can't be stunned again for this long.
 Config.StunImmunity = 2

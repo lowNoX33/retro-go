@@ -344,18 +344,22 @@ function damageNumber(pos, text, kind)
 end
 R("DamageNumber").OnClientEvent:Connect(damageNumber)
 
-R("Knockback").OnClientEvent:Connect(function(velocity)
+-- Getting hit gives you a small shove. Only big hits (like getting run
+-- over by an art bike) knock you down, and only for a moment.
+R("Knockback").OnClientEvent:Connect(function(velocity, knockDown)
 	local char = player.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if hrp and hum and hum.Health > 0 then
-		hum:ChangeState(Enum.HumanoidStateType.FallingDown)
-		hrp.AssemblyLinearVelocity = velocity
-		task.delay(0.7, function()
-			if hum.Parent and hum.Health > 0 then
-				hum:ChangeState(Enum.HumanoidStateType.GettingUp)
-			end
-		end)
+		if knockDown then
+			hum:ChangeState(Enum.HumanoidStateType.FallingDown)
+			task.delay(0.35, function()
+				if hum.Parent and hum.Health > 0 then
+					hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+				end
+			end)
+		end
+		hrp.AssemblyLinearVelocity = hrp.AssemblyLinearVelocity + velocity
 	end
 end)
 

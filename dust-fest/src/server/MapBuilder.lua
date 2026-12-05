@@ -148,8 +148,9 @@ local function lamp(pos, color)
 	})
 	local light = Instance.new("PointLight")
 	light.Color = color
-	light.Range = 14
-	light.Brightness = 0.6
+	light.Range = 16
+	light.Brightness = 0.9
+	light.Shadows = false
 	light.Parent = bulb
 end
 
@@ -158,7 +159,7 @@ local function tubeMan(pos, color)
 	cyl({ Color = Color3.fromRGB(40, 40, 40) }, 2, 4, base * CFrame.new(0, 1, 0))
 	for i = 0, 5 do
 		cyl(
-			{ Color = color, Material = Enum.Material.SmoothPlastic },
+			{ Color = color, Material = Enum.Material.Fabric },
 			3,
 			2.6 - i * 0.12,
 			base * CFrame.new(math.sin(i) * 0.4, 3.5 + i * 3, 0) * CFrame.Angles(0, 0, math.sin(i * 1.3) * 0.15)
@@ -173,16 +174,29 @@ end
 ----------------------------------------------------------------------
 -- Zones
 ----------------------------------------------------------------------
+-- The ground is real Roblox terrain (textured sand that blends smoothly),
+-- not a flat plastic slab.
 local function buildGround()
-	P({ Name = "Playa", Size = Vector3.new(660, 4, 1020), CFrame = CFrame.new(0, -2, -380), Color = SAND, Material = Enum.Material.Sand })
-	P({
-		Name = "Path",
-		Size = Vector3.new(26, 0.2, 720),
-		CFrame = CFrame.new(0, 0.1, -270),
-		Color = Color3.fromRGB(196, 165, 120),
-		Material = Enum.Material.Ground,
-		CanCollide = false,
-	})
+	local terrain = workspace.Terrain
+	terrain:SetMaterialColor(Enum.Material.Sand, SAND)
+	terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(176, 140, 100))
+	terrain:SetMaterialColor(Enum.Material.Sandstone, Color3.fromRGB(205, 150, 105))
+	terrain:FillBlock(CFrame.new(0, -6, -380), Vector3.new(680, 12, 1040), Enum.Material.Sand)
+	-- Packed-dirt main path, worn into the sand.
+	terrain:FillBlock(CFrame.new(0, -2, -270), Vector3.new(24, 4, 720), Enum.Material.Ground)
+	-- Patches of cracked playa and footpath scuffs so the ground isn't one flat color.
+	for _ = 1, 70 do
+		local x = rng:NextNumber(-300, 300)
+		local z = rng:NextNumber(-860, 100)
+		if math.abs(x) > 18 then
+			local w = rng:NextNumber(10, 30)
+			terrain:FillBlock(
+				CFrame.new(x, -2, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0),
+				Vector3.new(w, 4, w * rng:NextNumber(0.4, 1)),
+				rng:NextNumber() < 0.5 and Enum.Material.Sandstone or Enum.Material.Ground
+			)
+		end
+	end
 	for i = 0, 40 do
 		local z = 80 - i * 17.5
 		if z > -620 then
@@ -206,7 +220,7 @@ local function buildGround()
 		local z = rng:NextNumber(-880, 120)
 		if math.abs(x) > 200 then
 			local s = rng:NextNumber(30, 80)
-			P({ Shape = Enum.PartType.Ball, Size = Vector3.new(s, s, s), CFrame = CFrame.new(x, -s * 0.3, z), Color = SAND, Material = Enum.Material.Sand })
+			workspace.Terrain:FillBall(Vector3.new(x, -s * 0.3, z), s / 2, Enum.Material.Sand)
 		end
 	end
 end
@@ -702,12 +716,16 @@ local function mainStage()
 end
 
 local function setupLighting()
-	Lighting.ClockTime = 18.7
-	Lighting.Brightness = 2
-	Lighting.Ambient = Color3.fromRGB(70, 55, 60)
-	Lighting.OutdoorAmbient = Color3.fromRGB(150, 115, 110)
-	Lighting.EnvironmentDiffuseScale = 0.5
-	Lighting.EnvironmentSpecularScale = 0.5
+	-- Golden hour sunset: long shadows, warm light, neon starting to pop.
+	Lighting.ClockTime = 18.2
+	Lighting.GeographicLatitude = 35
+	Lighting.Brightness = 2.6
+	Lighting.Ambient = Color3.fromRGB(60, 45, 70)
+	Lighting.OutdoorAmbient = Color3.fromRGB(140, 105, 120)
+	Lighting.ColorShift_Top = Color3.fromRGB(255, 170, 110)
+	Lighting.ShadowSoftness = 0.25
+	Lighting.EnvironmentDiffuseScale = 1
+	Lighting.EnvironmentSpecularScale = 1
 	local atm = Instance.new("Atmosphere")
 	atm.Density = 0.32
 	atm.Offset = 0.1
@@ -722,9 +740,20 @@ local function setupLighting()
 	bloom.Threshold = 2.2
 	bloom.Parent = Lighting
 	local cc = Instance.new("ColorCorrectionEffect")
-	cc.Saturation = 0
-	cc.Contrast = 0.05
+	cc.Saturation = 0.15
+	cc.Contrast = 0.12
+	cc.TintColor = Color3.fromRGB(255, 244, 235)
 	cc.Parent = Lighting
+	local rays = Instance.new("SunRaysEffect")
+	rays.Intensity = 0.06
+	rays.Spread = 0.6
+	rays.Parent = Lighting
+	local dof = Instance.new("DepthOfFieldEffect")
+	dof.FarIntensity = 0.15
+	dof.FocusDistance = 60
+	dof.InFocusRadius = 80
+	dof.NearIntensity = 0
+	dof.Parent = Lighting
 end
 
 ----------------------------------------------------------------------
